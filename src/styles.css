@@ -259,3 +259,4 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
 @media(min-width:1100px){.demo-open .route-anim{padding-left:330px}.demo-open .panel{width:min(420px,100%)}}
 .feat-link{text-align:left;cursor:pointer;font:inherit;color:var(--text);display:block;width:100%}.feat-link:hover{transform:translateY(-5px);border-color:var(--blue)}.nav-login{display:none}@media(max-width:980px){.nav-login{display:block}.hide-m{display:none!important}}
+.auth-tabs{margin:18px 0 6px}.center-txt{text-align:center;margin-top:14px}.check span{flex:1}

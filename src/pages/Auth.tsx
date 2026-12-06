@@ -23,24 +23,23 @@ export function DemoAccess() {
     </div><p className="muted small">No personal information needed. Demo data stays on this device.</p></div>;
 }
 
-export function Login() {
+export function Login() { return <AuthShell title="Welcome back"><DemoAccess /><div className="or">or log in with an account created on this device</div><LoginForm /></AuthShell>; }
+export function LoginForm() {
   const nav = useNavigate(); const [qs] = useSearchParams(); const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [show, setShow] = useState(false); const [err, setErr] = useState('');
   const submit = async (e: FormEvent) => { e.preventDefault(); setErr(''); try { await login(email, pw); const u = getState().users.find((x) => x.id === getState().userId)!; nav(qs.get('next') || home(u.role)); } catch (x: any) { setErr(x.message); } };
-  return <AuthShell title="Welcome back">
-    <DemoAccess />
-    <div className="or">or log in with an account created on this device</div>
-    <form onSubmit={submit} noValidate>
+  return <form onSubmit={submit} noValidate>
       <label>Email<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
       <label>Password<div className="pw"><input type={show ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required /><button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? '🙈' : '👁️'}</button></div></label>
       {err && <p className="warn">{err}</p>}
       <button className="btn full big">Log in</button>
       <div className="row between small"><Link to="/forgot">Forgot password?</Link><Link to="/signup">Create account</Link></div>
-    </form></AuthShell>;
+    </form>;
 }
 
 function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; if (p.length >= 12) s++; return Math.min(4, s); }
-export function Signup() {
-  const nav = useNavigate();
+export function Signup() { return <AuthShell title="Create your citizen account"><SignupForm /></AuthShell>; }
+export function SignupForm() {
+  const nav = useNavigate(); const [qs] = useSearchParams();
   const [f, setF] = useState({ name: '', email: '', phone: '', password: '', confirm: '', city: 'Jabalpur', lang: 'en' as Lang, consent: false });
   const [show, setShow] = useState(false); const [errs, setErrs] = useState<Record<string, string>>({}); const [busy, setBusy] = useState(false);
   const up = (k: string, v: any) => setF({ ...f, [k]: v }); const st = strength(f.password);
@@ -54,9 +53,9 @@ export function Signup() {
     if (!f.consent) er.consent = 'Please accept the privacy notice to continue.';
     setErrs(er); if (Object.keys(er).length) return;
     setBusy(true);
-    try { await register({ name: f.name.trim(), email: f.email.trim(), phone: f.phone || undefined, password: f.password, city: f.city, lang: f.lang }); nav('/app'); } catch (x: any) { setErrs({ email: x.message }); } finally { setBusy(false); }
+    try { await register({ name: f.name.trim(), email: f.email.trim(), phone: f.phone || undefined, password: f.password, city: f.city, lang: f.lang }); nav(qs.get('next') || '/app'); } catch (x: any) { setErrs({ email: x.message }); } finally { setBusy(false); }
   };
-  return <AuthShell title="Create your citizen account">
+  return <>
     <p className="note-box demo">Prototype: accounts are stored only on this device with a hashed password. Production uses an established auth provider (see README). Officer/worker roles are assigned by an administrator, never self-registered.</p>
     <form onSubmit={submit} noValidate className="form2">
       <label>Full name<input value={f.name} onChange={(e) => up('name', e.target.value)} autoComplete="name" />{errs.name && <em>{errs.name}</em>}</label>
@@ -67,10 +66,9 @@ export function Signup() {
         <div className={`meter s${st}`} aria-label={`Password strength ${['very weak', 'weak', 'fair', 'good', 'strong'][st]}`}><i /><i /><i /><i /></div><small className="muted">{['Very weak', 'Weak', 'Fair', 'Good', 'Strong'][st]}</small>{errs.password && <em>{errs.password}</em>}</label>
       <label>Confirm password<input type={show ? 'text' : 'password'} value={f.confirm} onChange={(e) => up('confirm', e.target.value)} autoComplete="new-password" />{errs.confirm && <em>{errs.confirm}</em>}</label>
       <label>Preferred language<select value={f.lang} onChange={(e) => up('lang', e.target.value)}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
-      <label className="check span2"><input type="checkbox" checked={f.consent} onChange={(e) => up('consent', e.target.checked)} /> I have read the <Link to="/privacy" target="_blank">privacy notice</Link> and agree that my complaint details are processed to route civic issues.{errs.consent && <em>{errs.consent}</em>}</label>
+      <label className="check span2"><input type="checkbox" checked={f.consent} onChange={(e) => up('consent', e.target.checked)} /><span>I have read the <Link to="/privacy" target="_blank">privacy notice</Link> and agree that my complaint details are processed to route civic issues.{errs.consent && <em>{errs.consent}</em>}</span></label>
       <button className="btn full big span2" disabled={busy}>{busy ? 'Creating…' : 'Create account'}</button>
-      <p className="small span2">Already registered? <Link to="/login">Log in</Link></p>
-    </form></AuthShell>;
+    </form></>;
 }
 
 export function Forgot() {
@@ -116,4 +114,16 @@ export function Admin() {
       <table className="tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>{users.map((u) => <tr key={u.id}><td>{u.name}</td><td>{u.email}</td><td><select value={u.role} disabled={u.id === me.id} onChange={(e) => setRole(u.id, e.target.value as any)}><option value="citizen">Citizen</option><option value="officer">Officer</option><option value="worker">Field worker</option><option value="admin">Admin</option></select></td></tr>)}</tbody></table></div>
     <div className="card"><h3>Audit log</h3>{auditLog.length === 0 ? <p className="muted">No actions yet.</p> : <ul className="audit">{auditLog.slice(0, 60).map((a, i) => <li key={i}><small>{new Date(a.at).toLocaleString()}</small> <b>{a.actor}</b> {a.action} {a.complaintId && <code>{a.complaintId}</code>}</li>)}</ul>}</div>
   </div></Page>;
+}
+
+/** First screen: log in / sign up, with one-click demo accounts for judges. */
+export function Welcome() {
+  const [tab, setTab] = useState<'login' | 'signup'>('login');
+  return <AuthShell title="Welcome to CivicAI">
+    <p className="muted">Log in to report civic problems by photo or voice and track them to resolution.</p>
+    <DemoAccess />
+    <div className="tabs auth-tabs"><button className={tab === 'login' ? 'on' : ''} onClick={() => setTab('login')}>🔐 Log in</button><button className={tab === 'signup' ? 'on' : ''} onClick={() => setTab('signup')}>✨ Sign up</button></div>
+    <div key={tab} className="fade-in">{tab === 'login' ? <LoginForm /> : <SignupForm />}</div>
+    <p className="small center-txt"><Link to="/about">Explore CivicAI before logging in →</Link></p>
+  </AuthShell>;
 }

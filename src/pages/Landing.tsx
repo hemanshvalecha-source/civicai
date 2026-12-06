@@ -78,7 +78,7 @@ export default function Landing() {
               <button className="btn xl teal" onClick={() => startDemo('/report?mode=speak')}><span className="ic">🎙️</span><span><b>{t('speak')}</b><small>JanVaani AI · हिन्दी / English</small></span></button>
             </div>
             <button className="link-btn fade-up d4" onClick={() => startDemo('/report?demo=1')}>▶ {t('tryDemo')}: 13 guided steps, no sign-up</button>
-            <div className="fade-up d4"><Link className="btn ghost light sm" to="/login">🔐 Log in / demo accounts</Link> <Link className="btn ghost light sm" to="/features">✨ See all features</Link></div>
+            <div className="fade-up d4"><Link className="btn ghost light sm" to="/">🔐 Log in / demo accounts</Link> <Link className="btn ghost light sm" to="/features">✨ See all features</Link></div>
           </div>
           <div className="fade-up d3"><AiDemoCard /></div>
         </div>

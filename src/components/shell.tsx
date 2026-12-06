@@ -14,7 +14,7 @@ export function Nav() {
   const [open, setOpen] = useState(false); const [bell, setBell] = useState(false);
   const unread = notes.filter((n) => !n.read).length;
   const role = me?.role;
-  const links: [string, string][] = !me ? [['/', t('home')], ['/features', t.lang === 'hi' ? 'सभी फ़ीचर' : 'All features'], ['/report', t('report')], ['/map', t('map')], ['/analytics', t('analytics')], ['/twin', t('twin')]]
+  const links: [string, string][] = !me ? [['/', t('login')], ['/about', t.lang === 'hi' ? 'CivicAI के बारे में' : 'About CivicAI'], ['/privacy', t.lang === 'hi' ? 'गोपनीयता' : 'Privacy']]
     : role === 'citizen' ? [['/app', t('dashboard')], ['/report', t('report')], ['/track', t('track')], ['/map', t('map')]]
     : role === 'officer' ? [['/officer', t('officer')], ['/map', t('map')], ['/analytics', t('analytics')], ['/twin', t('twin')]]
     : role === 'worker' ? [['/worker', t('worker')], ['/map', t('map')]]
@@ -25,7 +25,6 @@ export function Nav() {
       <nav className={`links ${open ? 'open' : ''}`} aria-label="Main">
         {links.map(([to, l]) => <NavLink key={to} to={to} onClick={() => setOpen(false)} end>{l}</NavLink>)}
         {me && <NavLink to="/features" onClick={() => setOpen(false)}>{t.lang === 'hi' ? 'सभी फ़ीचर' : 'All features'}</NavLink>}
-        {!me && <NavLink to="/login" className="nav-login" onClick={() => setOpen(false)}>{t('login')}</NavLink>}
       </nav>
       <div className="nav-right">
         <VoiceNav />
@@ -48,7 +47,7 @@ export function Nav() {
             <Link to="/settings" className="avatar" title="Profile & settings">{me.name[0]}</Link>
             <button className="btn ghost sm" onClick={() => { logout(); nav('/'); }}>{t('logout')}</button>
           </div>
-        ) : (<><Link to="/login" className="btn sm">🔐 {t('login')} / Demo</Link><Link to="/signup" className="btn ghost sm hide-m">{t('signup')}</Link></>)}
+        ) : (<><Link to="/" className="btn sm">🔐 {t('login')} / Demo</Link></>)}
         <button className="icon-btn burger" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
       </div>
     </header>
