@@ -98,3 +98,5 @@ Data models: users (citizens, officers, field workers, admins), departments, com
 
 ## UI template / design system
 The interface follows the **[shadcn/ui](https://ui.shadcn.com) design system (MIT licence)**: its neutral design tokens, card/button/input styles and its "sidebar + topbar" dashboard block layout, re-implemented in plain CSS with CivicAI's colours (Midnight Navy #0B1930, Electric Blue #2563EB, Civic Teal #0D9488). Typeface: **[Geist](https://vercel.com/font)** by Vercel (SIL Open Font License). Icons are drawn in the [Lucide](https://lucide.dev) style (ISC licence).
+
+Public pages (landing, about, login) use an editorial layout **inspired by** the Squarespace templates *Lusaka* (mission-first, people-centred) and *Malone* (bold dark bands, large photography): full-bleed photos, generous whitespace and large serif headlines in [Instrument Serif](https://fonts.google.com/specimen/Instrument+Serif) (SIL OFL). No Squarespace code, text or images are used.

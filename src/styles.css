@@ -373,3 +373,39 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--ring)}
 .welcome{border-radius:18px}
 .demo-pill-wrap + .tb-right{margin-left:10px}
 @media(max-width:560px){.tb-title{display:none}.demo-pill-wrap{margin-left:0}}.demo-pill .btn{white-space:nowrap}
+
+/* =====================================================================
+   Public pages: editorial style inspired by Squarespace's "Lusaka"
+   (mission-first, people-centred) and "Malone" (bold dark bands, large
+   photos) templates. Original code; no Squarespace code, text or images.
+   ===================================================================== */
+.serif,.landing h1,.landing .sec-t,.landing h2,.auth-quote h2,.auth-form h1{font-family:'Instrument Serif','Geist',serif;font-weight:400;letter-spacing:-.01em}
+.serif em,.mission-txt em,.auth-quote em{font-style:italic;color:#5eead4}
+.nav .links a{text-transform:uppercase;font-size:.74rem;letter-spacing:.12em;font-weight:600}
+body:has(.editorial-hero) .nav,body:has(.auth) .nav{position:absolute;left:0;right:0;border-bottom:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff}
+body:has(.auth) .nav{right:50%}
+body:has(.editorial-hero) .nav .links a,body:has(.auth) .nav .links a{color:#fff;opacity:.85}
+body:has(.editorial-hero) .nav .links a.active,body:has(.auth) .nav .links a.active,body:has(.editorial-hero) .nav .links a:hover,body:has(.auth) .nav .links a:hover{background:none;opacity:1;text-decoration:underline;text-underline-offset:6px}
+body:has(.editorial-hero) .nav .logo b,body:has(.auth) .nav .logo b,body:has(.editorial-hero) .nav .icon-btn,body:has(.auth) .nav .icon-btn{color:#fff}
+body:has(.editorial-hero) .nav .pill,body:has(.auth) .nav .pill{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+body:has(.auth) .nav .btn{display:none}
+@media(max-width:860px){body:has(.auth) .nav{right:0}}
+.editorial-hero{min-height:100vh}.editorial-hero .hero-shade{background:linear-gradient(180deg,rgba(11,25,48,.55) 0%,rgba(11,25,48,.25) 35%,rgba(11,25,48,.9) 100%)}
+.editorial-hero .hero-in{grid-template-columns:1fr;padding-top:160px;padding-bottom:200px;max-width:1100px}
+.editorial-hero h1{font-size:clamp(3.2rem,8vw,7.2rem);line-height:.95;font-weight:400;max-width:12ch}
+.editorial-hero .lead{font-size:1.2rem;max-width:560px}
+.editorial-hero .eyebrow{background:none;border:0;padding:0;letter-spacing:.18em;font-size:.74rem}
+.kicker{display:inline-block;font-size:.74rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin-bottom:16px}
+.mission{padding:140px 0;text-align:center;background:var(--card)}.mission-txt{font-family:'Instrument Serif',serif;font-size:clamp(1.8rem,3.6vw,3rem);line-height:1.2;margin:0}.mission-txt em{color:var(--teal)}
+.ed-row{display:grid;grid-template-columns:1.2fr 1fr;min-height:80vh;background:var(--bg)}.ed-row.rev{grid-template-columns:1fr 1.2fr}.ed-row.rev .ed-img{order:2}
+.ed-img{position:relative;overflow:hidden}.ed-img .img{position:absolute;inset:0;height:100%;border-radius:0}.ed-img .img img{transition:transform 1.4s var(--ease),opacity .6s}.ed-row:hover .ed-img .img img{transform:scale(1.04)}
+.ed-copy{display:flex;align-items:center;padding:clamp(40px,7vw,110px)}.ed-copy h2{font-size:clamp(2.4rem,4.4vw,4rem);line-height:1;margin:.1em 0 .4em}.ed-copy p{font-size:1.08rem;color:var(--muted);max-width:460px}
+.ed-row.dark{background:var(--navy);color:#e6edf7}.ed-row.dark p{color:#b6c3d8}.ed-row.dark .kicker{color:#5eead4}
+.link-arrow{background:none;border:0;border-bottom:1.5px solid currentColor;padding:4px 0;margin-top:14px;font:inherit;font-weight:600;color:inherit;cursor:pointer;transition:gap .2s,opacity .2s}.link-arrow:hover{opacity:.7}
+@media(max-width:860px){.ed-row,.ed-row.rev{grid-template-columns:1fr;min-height:0}.ed-row.rev .ed-img{order:0}.ed-img{height:300px}}
+.landing .section{padding-top:110px;padding-bottom:110px}.landing .sec-t{font-size:clamp(2.4rem,4.4vw,3.6rem)}
+.see-it .ai-card{animation:none}
+.landing .step-card,.landing .feat,.landing .faq{border-radius:6px}.landing .cat-card{border-radius:4px}
+.auth-art .img img{filter:saturate(.9)}.auth-quote{padding:56px}.auth-quote h2{font-size:clamp(2.6rem,4.6vw,4.4rem);line-height:.98;margin:.4em 0}
+.auth-form{display:flex;flex-direction:column;justify-content:center}.auth-form h1{font-size:2.8rem;margin-top:60px}
+.auth-art::after{content:'';position:absolute;top:0;left:0;right:0;height:140px;background:linear-gradient(rgba(11,25,48,.65),transparent);pointer-events:none}.ed-img .img.ph{position:absolute;inset:0;border-radius:0}

@@ -9,7 +9,7 @@ const home = (role: string) => (role === 'officer' || role === 'admin' ? '/offic
 
 function AuthShell({ children, title }: { children: React.ReactNode; title: string }) {
   return <Page className="auth"><div className="auth-grid">
-    <div className="auth-art"><Img src={photo('city', 1200)} alt="Indian city street" /><div className="auth-quote"><Logo size={44} /><h2>Your voice. Your city. Your change.</h2><p>Report civic problems by photo or voice, in Hindi or English.</p></div></div>
+    <div className="auth-art"><Img src={photo('city', 1200)} alt="Indian city street" /><div className="auth-quote"><Logo size={40} /><h2 className="serif">Your voice.<br />Your city.<br /><em>Your change.</em></h2><p>Report civic problems by photo or voice, in Hindi or English.</p></div></div>
     <div className="auth-form"><h1>{title}</h1>{children}</div></div></Page>;
 }
 

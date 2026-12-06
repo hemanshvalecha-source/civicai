@@ -66,7 +66,7 @@ export default function Landing() {
   ];
   return (
     <Page className="landing">
-      <section className="hero">
+      <section className="hero editorial-hero">
         <div className="hero-bg"><Img src={photo('hero', 1800)} alt="A busy street in an Indian city" /><div className="hero-shade" /></div>
         <div className="container hero-in">
           <div className="hero-copy">
@@ -80,9 +80,35 @@ export default function Landing() {
             <button className="link-btn fade-up d4" onClick={() => startDemo('/report?demo=1')}>▶ {t('tryDemo')}: 13 guided steps, no sign-up</button>
             <div className="fade-up d4"><Link className="btn ghost light sm" to="/">🔐 Log in / demo accounts</Link> <Link className="btn ghost light sm" to="/features">✨ See all features</Link></div>
           </div>
-          <div className="fade-up d3"><AiDemoCard /></div>
         </div>
         <CitySvg />
+      </section>
+
+      <section className="mission">
+        <div className="container narrow">
+          <Reveal><span className="kicker">Our mission</span></Reveal>
+          <Reveal delay={100}><p className="mission-txt">Every pothole, overflowing bin and dark street already has a citizen who noticed it. <em>CivicAI gives that citizen a voice</em> in their own language, and gives the city an organised, verifiable way to act on it.</p></Reveal>
+        </div>
+      </section>
+
+      <section className="ed-row">
+        <div className="ed-img"><Img src={photo('garbage', 1600)} alt="Garbage dumped on a city street" example /></div>
+        <div className="ed-copy"><Reveal><span className="kicker">01 · CivicVision AI</span><h2 className="serif">Point. Shoot. Reported.</h2><p>Photograph the problem from a safe spot. CivicAI recognises the issue, removes hidden location data, lets you blur faces and number plates, and drafts the complaint for you to confirm.</p><button className="link-arrow" onClick={() => startDemo('/report?mode=scan')}>Scan a problem →</button></Reveal></div>
+      </section>
+      <section className="ed-row rev dark">
+        <div className="ed-img"><Img src={photo('market', 1600)} alt="A busy Indian market street" example /></div>
+        <div className="ed-copy"><Reveal><span className="kicker">02 · JanVaani AI</span><h2 className="serif">No typing. Just speak.</h2><p>“हमारे मोहल्ले में तीन दिनों से कचरा पड़ा है।” Speak in Hindi, English or Hinglish. JanVaani asks where and since when, then reads the complaint back to you.</p><button className="link-arrow" onClick={() => startDemo('/report?mode=speak')}>Speak a complaint →</button></Reveal></div>
+      </section>
+      <section className="ed-row">
+        <div className="ed-img"><Img src={photo('sweeper', 1600)} alt="A sanitation worker sweeping a street" example /></div>
+        <div className="ed-copy"><Reveal><span className="kicker">03 · Routed & verified</span><h2 className="serif">From complaint to proof of repair.</h2><p>The right department is suggested automatically, the official Jabalpur portal is one tap away, and the citizen confirms the fix with a before-and-after photo.</p><button className="link-arrow" onClick={() => startDemo('/report?demo=1')}>Watch the 13-step demo →</button></Reveal></div>
+      </section>
+
+      <section className="container section see-it">
+        <div className="grid2 center-v">
+          <Reveal><div><span className="kicker">See it work</span><h2 className="serif">AI that shows its working.</h2><p className="muted">Every suggestion comes with its evidence and reasons. If the AI isn't sure, it says so and asks you. It never invents a confidence score.</p></div></Reveal>
+          <Reveal delay={120}><AiDemoCard /></Reveal>
+        </div>
       </section>
 
       <section className="container section" id="how">
