@@ -25,11 +25,13 @@ export default function Report() {
   const [area, setArea] = useState(''); const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [duration, setDuration] = useState<number | null>(null); const [blocks, setBlocks] = useState<boolean | null>(null); const [skipPhoto, setSkipPhoto] = useState(false);
   const [conflictResolved, setConflictResolved] = useState(false); const [dups, setDups] = useState<DupMatch[]>([]); const [doneId, setDoneId] = useState('');
+  const [modelPct, setModelPct] = useState<number | null>(null); const [catConfirmed, setCatConfirmed] = useState(false);
   const [voiceUsed, setVoiceUsed] = useState(false); const [geoMsg, setGeoMsg] = useState('');
   const mode = qs.get('mode'); const demo = qs.get('demo');
 
   const txt = useMemo(() => analyseText(text), [text]);
   const textCat = txt.category; const imgCat = vision?.category ?? null;
+  const needsCatConfirm = Boolean(image) && !imgCat && !catConfirmed && phase === 'review';
   const conflict = !conflictResolved && imgCat && textCat && imgCat !== textCat && !(['garbage', 'illegal_waste'].includes(imgCat) && ['garbage', 'illegal_waste'].includes(textCat));
   const effectiveDuration = duration ?? txt.durationDays ?? vision?.durationDays ?? null;
   const effectiveBlocks = blocks ?? txt.blocksRoad ?? vision?.blocksRoad ?? null;
@@ -50,11 +52,11 @@ export default function Report() {
   };
 
   const analyse = async () => {
-    setPhase('analysing'); const started = Date.now();
-    const v = await analyseInputs(image, sampleKey, text);
+    setPhase('analysing'); setConflictResolved(false); setCatConfirmed(false); setModelPct(null); const started = Date.now();
+    const v = await analyseInputs(image, sampleKey, text, { lowData, onProgress: setModelPct });
     await new Promise((r) => setTimeout(r, Math.max(0, 1800 - (Date.now() - started))));
     setVision(v);
-    const cat = (v?.category as Category) || txt.category || '';
+    const cat = (v?.category as Category) || (image ? '' : txt.category) || '';
     setCategory(cat);
     const a = txt.area || (v?.locationText && AREAS.find((x) => v.locationText!.toLowerCase().includes(x.name.toLowerCase()))?.name) || area;
     setArea(a || '');
@@ -104,7 +106,7 @@ export default function Report() {
     severityReasons: [...sev!.reasons, ...(vision?.mode === 'live' && vision.reasons ? vision.reasons.map((r) => 'AI: ' + r) : [])],
     department: CATEGORIES[category as Category].dept, area: area || 'Unspecified', lat: loc!.lat + (coords ? 0 : (Math.random() - 0.5) * 0.002), lng: loc!.lng + (coords ? 0 : (Math.random() - 0.5) * 0.002),
     createdAt: new Date().toISOString(), images: image ? [image] : [], exampleImages: Boolean(sampleKey), language: text ? txt.language : 'en',
-    channel: text && voiceUsed ? 'voice' : image ? 'camera' : 'text', aiMode: vision?.mode === 'live' ? 'live' : vision?.mode === 'demo' ? 'demo' : text ? 'rules' : 'manual',
+    channel: text && voiceUsed ? 'voice' : image ? 'camera' : 'text', aiMode: vision?.mode === 'live' ? 'live' : vision?.mode === 'device' ? 'device' : vision?.mode === 'demo' ? 'demo' : text ? 'rules' : 'manual',
     status: 'draft', history: [], reporterId: me!.id, followers: [], confirmations: 0, imgHash: image ? await imageHash(image) : undefined,
   });
   const submit = async () => { const c = await build(); const id = submitComplaint(c); demoDone(5); demoDone(6); setDoneId(id); setPhase('done'); speak(t.lang === 'hi' ? `आपकी शिकायत ${id} दर्ज हो गई है।` : `Your complaint ${id} has been submitted.`, t.lang); };
@@ -133,7 +135,7 @@ export default function Report() {
               {camera ? <Camera onCapture={async (d) => { setCamera(false); setImage(await processImage(d, lowData ? 800 : 1280)); setSampleKey(null); }} onClose={() => setCamera(false)} />
                 : image ? (
                   <div className="scan-wrap">
-                    {phase === 'analysing' ? <div className="scanning"><img src={image} alt="Analysing" /><div className="scanline" /><div className="grid-ov" /><span className="scan-tag">Analysing…</span></div>
+                    {phase === 'analysing' ? <div className="scanning"><img src={image} alt="Analysing" /><div className="scanline" /><div className="grid-ov" /><span className="scan-tag">{modelPct != null && modelPct < 100 ? `Loading on-device AI model… ${modelPct}% (first time only)` : 'Analysing…'}</span></div>
                       : <ImageEditor src={image} onChange={setImage} />}
                     {sampleKey && <p className="muted small">Example photo (Unsplash), not citizen evidence.</p>}
                     <div className="row gap"><button className="chip" onClick={() => { setImage(null); setSampleKey(null); }}>Replace photo</button></div>
@@ -167,11 +169,11 @@ export default function Report() {
           <div className="grid2 review">
             <section className="card">
               <div className="row between"><h3>🧠 AI analysis</h3>
-                {vision?.mode === 'live' ? <span className="badge ok-b">Live AI</span> : vision?.mode === 'demo' ? <span className="badge demo-b">Demonstration analysis</span> : null}</div>
+                {vision?.mode === 'live' ? <span className="badge ok-b">Live AI</span> : vision?.mode === 'device' ? <span className="badge ok-b">On-device AI (CLIP)</span> : vision?.mode === 'demo' ? <span className="badge demo-b">Demonstration analysis</span> : null}</div>
               {image && <div className="analysed"><img src={image} alt="Submitted evidence" />{vision?.regions.map((r, i) => <div key={i} className="bbox" style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%`, width: `${r.w * 100}%`, height: `${r.h * 100}%` }}><span>{r.label}</span></div>)}</div>}
               {vision && <p className={`note-box ${vision.mode}`}>{vision.note}</p>}
               {vision?.evidence && <p><b>Visible evidence:</b> {vision.evidence}</p>}
-              {vision?.confidence ? <p><b>AI certainty:</b> {vision.confidence} <span className="muted small">(model's own qualitative estimate)</span></p> : vision?.mode === 'demo' ? <p className="muted small">No confidence score shown: this is a pre-labelled demo, not a model prediction.</p> : null}
+              {vision?.top ? <div className="small"><b>Model scores</b>{vision.top.map((t, i) => <div key={i} className="hb"><span>{t.cat ? CATEGORIES[t.cat].en : 'No civic issue'}</span><div className="track"><i style={{ width: `${Math.round(t.score * 100)}%` }} /></div><b>{Math.round(t.score * 100)}%</b></div>)}<p className="muted small">Zero-shot CLIP similarity scores, not a guarantee. Please confirm.</p></div> : vision?.confidence ? <p><b>AI certainty:</b> {vision.confidence} <span className="muted small">(model's own qualitative estimate)</span></p> : vision?.mode === 'demo' ? <p className="muted small">No confidence score shown: this is a pre-labelled demo, not a model prediction.</p> : null}
               {text && <div className="lang-res"><b>Language engine</b> <span className="badge">{txt.language === 'hi' ? 'Hindi' : txt.language === 'hinglish' ? 'Hinglish' : 'English'}</span>
                 <ul className="small">
                   <li>Category: {txt.category ? CATEGORIES[txt.category].en : 'not detected'} {txt.matched.length > 0 && <span className="muted">(matched: {txt.matched.slice(0, 4).join(', ')})</span>}</li>
@@ -183,6 +185,13 @@ export default function Report() {
             </section>
 
             <section className="card">
+              {needsCatConfirm && (
+                <div className="conflict pop"><b>🤔 What does the photo show?</b>
+                  <p>{textCat ? <>The photo could not be confirmed automatically. Your words describe <b>{CATEGORIES[textCat].en}</b>. Please pick the category that matches the <b>photo</b>.</> : 'The photo could not be identified automatically. Please pick the category.'}</p>
+                  <div className="chips">{(Object.keys(CATEGORIES) as Category[]).map((k) => <button key={k} className={`chip ${k === textCat ? 'solid' : ''}`} onClick={() => { setCategory(k); setCatConfirmed(true); setTitle(`${CATEGORIES[k].en}${area ? ' in ' + area : ''}`); }}>{CATEGORIES[k].icon} {CATEGORIES[k].en}</button>)}</div>
+                  {textCat && <p className="small">If the photo and your words are about different problems, please report them separately.</p>}
+                </div>
+              )}
               {conflict && (
                 <div className="conflict pop"><b>⚠️ Please clarify</b><p>The photo looks like <b>{CATEGORIES[imgCat!].en}</b> but you described <b>{CATEGORIES[textCat!].en}</b>. Which is right?</p>
                   <div className="row gap"><button className="chip" onClick={() => { setCategory(imgCat!); setConflictResolved(true); }}>{CATEGORIES[imgCat!].icon} {CATEGORIES[imgCat!].en}</button><button className="chip" onClick={() => { setCategory(textCat!); setConflictResolved(true); }}>{CATEGORIES[textCat!].icon} {CATEGORIES[textCat!].en}</button></div></div>
@@ -211,7 +220,7 @@ export default function Report() {
               {sev && <div className="sev-box"><div className="row between"><b>{t('severity')} (AI-assisted)</b><SevBadge s={sev.severity} /></div><ul className="small">{sev.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul><p className="muted small">Officers can review and override. Not an emergency service.</p></div>}
               <div className="row gap wrap">
                 <button className="btn ghost" onClick={readBack} disabled={!category}>🔊 {t('readBack')}</button>
-                <button className="btn big glow" disabled={!category || !loc || Boolean(conflict)} onClick={confirm}>✓ Confirm complaint</button>
+                <button className="btn big glow" disabled={!category || !loc || Boolean(conflict) || needsCatConfirm} onClick={confirm}>✓ Confirm complaint</button>
                 <button className="btn ghost" onClick={() => setPhase('input')}>← Edit inputs</button>
               </div>
               {(!category || !loc) && <p className="muted small">Choose a category and location to continue.</p>}

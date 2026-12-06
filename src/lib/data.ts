@@ -5,7 +5,7 @@ export type Category = 'pothole' | 'garbage' | 'streetlight' | 'water_leak' | 'd
 export type Severity = 'critical' | 'high' | 'medium' | 'low';
 export type Status = 'draft' | 'submitted' | 'awaiting_ack' | 'assigned' | 'inspection' | 'in_progress' | 'evidence' | 'citizen_review' | 'resolved' | 'reopened';
 export type Channel = 'voice' | 'camera' | 'text';
-export type AiMode = 'live' | 'demo' | 'rules' | 'manual';
+export type AiMode = 'live' | 'device' | 'demo' | 'rules' | 'manual';
 
 export interface User { id: string; name: string; email: string; role: Role; city: string; lang: Lang; phone?: string; demo: boolean; pwHash?: string; dept?: string }
 export interface HistoryItem { status: Status; at: string; note: string; by: string; simulated?: boolean }
