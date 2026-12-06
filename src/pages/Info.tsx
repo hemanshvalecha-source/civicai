@@ -38,7 +38,7 @@ const FEATURES: [string, string, string, string, string][] = [
   ['🏛️', 'Municipal officer dashboard', 'Queue in list, Kanban and map views; assign, schedule, override priority, merge review.', 'u-off', '/officer'],
   ['👷', 'Field worker portal', 'Big-button task list, notes, before/after photos, completion request.', 'u-wrk', '/worker'],
   ['📊', 'Analytics', 'Animated KPIs and charts computed from the records.', 'u-off', '/analytics'],
-  ['🏙️', '3D digital twin', 'Illustrative 3D city with clickable complaint pins.', 'u-off', '/twin'],
+  ['🛰️', 'Live city view', 'Real map with animated complaint pins, Google satellite view and Street View links.', '', '/live'],
   ['🛡️', 'Admin', 'Assign privileged roles and view the audit log.', 'u-adm', '/admin'],
   ['🤖', 'CivicBot', 'Floating assistant at the bottom-right of every page (Hindi/English, voice).', '', ''],
   ['♿', 'Accessibility & settings', 'Hindi/English, dark mode, high contrast, large text, simple language, low-data, reduced motion, offline drafts.', '', '/settings'],

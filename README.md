@@ -17,7 +17,8 @@ npm run build      # type-check + production build into dist/
 ### Deploy on Vercel
 1. Import this GitHub repository in Vercel (framework preset: **Vite**; build `npm run build`; output `dist`).
 2. Optional: add `ANTHROPIC_API_KEY` under *Project → Settings → Environment Variables* to switch on real AI image + language analysis (see `.env.example`). Without it the app runs in clearly labelled demonstration mode.
-3. `vercel.json` handles SPA routing and security headers; `api/analyze.ts` deploys automatically as a serverless function.
+3. Optional: add `VITE_GOOGLE_MAPS_API_KEY` (a Google Maps **Embed API** key, restricted to your Vercel domain) to show Street View inside the app. Without it, the free Google Maps embed is used and Street View opens in Google Maps.
+4. `vercel.json` handles SPA routing and security headers; `api/analyze.ts` deploys automatically as a serverless function.
 
 ## Judge demo (13 steps, ~3 minutes, no sign-up)
 On first visit, a short "How CivicAI works" guide opens → **Start the judge demo**. The guide panel tracks progress and has a **Go** button for each step:
@@ -55,7 +56,7 @@ On first visit, a short "How CivicAI works" guide opens → **Start the judge de
 | Field worker | Mobile-first big-button task list, notes, before/after photos, completion request |
 | Analytics | Animated KPI counters, category donut, 14-day line, area and department bars, channel usage (voice/camera/text), SmartMerge and community stats, all computed from records |
 | CivicBot | Floating bilingual assistant, voice input, spoken replies, suggestions, typing indicator, clear; answers "What is the status of my pothole complaint?" / "मेरी शिकायत कब दर्ज हुई थी?" from real records and never invents deadlines |
-| 3D digital twin | Lazy-loaded three.js city (textured buildings, roads, parks, streetlights, moving vehicles), clickable complaint pins, orbit / bird's-eye / street-level, filter; labelled "Illustrative model"; 2D map alternative |
+| Live city view (`/live`) | Real OpenStreetMap map of Jabalpur with animated drop-in pins and pulsing rings coloured by severity; tap a pin or a locality chip (Gol Bazar, Napier Town…) to see that spot in an embedded **Google Maps satellite / map view**, plus **View on Google Maps**, **Street View** and **Directions** links (official Google Maps URLs, no key). Every complaint page also links to Google Maps and Street View. Demo complaints are fictional and placed at approximate points in real localities |
 | Accessibility | Hindi/English UI, large text, high contrast, simple-language mode, low-bandwidth mode, reduced motion (+ OS setting), read-aloud, voice navigation (say "report", "map"…), keyboard focus, skip link, ARIA labels, offline drafts with delete controls |
 
 ## Architecture

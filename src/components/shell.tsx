@@ -15,10 +15,10 @@ export function Nav() {
   const unread = notes.filter((n) => !n.read).length;
   const role = me?.role;
   const links: [string, string][] = !me ? [['/', t('login')], ['/about', t.lang === 'hi' ? 'CivicAI के बारे में' : 'About CivicAI'], ['/privacy', t.lang === 'hi' ? 'गोपनीयता' : 'Privacy']]
-    : role === 'citizen' ? [['/app', t('dashboard')], ['/report', t('report')], ['/track', t('track')], ['/map', t('map')]]
-    : role === 'officer' ? [['/officer', t('officer')], ['/map', t('map')], ['/analytics', t('analytics')], ['/twin', t('twin')]]
-    : role === 'worker' ? [['/worker', t('worker')], ['/map', t('map')]]
-    : [['/officer', t('officer')], ['/admin', 'Admin'], ['/analytics', t('analytics')], ['/twin', t('twin')]];
+    : role === 'citizen' ? [['/app', t('dashboard')], ['/report', t('report')], ['/track', t('track')], ['/live', t('live')]]
+    : role === 'officer' ? [['/officer', t('officer')], ['/map', t('map')], ['/analytics', t('analytics')], ['/live', t('live')]]
+    : role === 'worker' ? [['/worker', t('worker')], ['/live', t('live')]]
+    : [['/officer', t('officer')], ['/admin', 'Admin'], ['/analytics', t('analytics')], ['/live', t('live')]];
   return (
     <header className="nav glass">
       <Link to={me ? '/app' : '/'} className="brand" onClick={() => setOpen(false)}><Logo /></Link>
@@ -61,7 +61,7 @@ function VoiceNav() {
   const go = () => {
     const r = createRecognizer(lang === 'hi' ? 'hi-IN' : 'en-IN', (txt) => {
       const t = txt.toLowerCase(); const map: [RegExp, string][] = [
-        [/report|complaint|शिकायत|रिपोर्ट/, '/report'], [/map|नक्शा|मैप/, '/map'], [/track|status|ट्रैक|स्थिति/, '/track'],
+        [/report|complaint|शिकायत|रिपोर्ट/, '/report'], [/live|google|satellite|लाइव/, '/live'], [/map|नक्शा|मैप/, '/map'], [/track|status|ट्रैक|स्थिति/, '/track'],
         [/dashboard|home|होम|डैशबोर्ड/, '/app'], [/setting|सेटिंग/, '/settings'], [/analytic|विश्लेषण/, '/analytics']];
       const hit = map.find(([re]) => re.test(t)); if (hit) { r.stop(); nav(hit[1]); speak(lang === 'hi' ? 'ठीक है' : 'Opening', lang); }
     }, () => setOn(false), () => setOn(false));

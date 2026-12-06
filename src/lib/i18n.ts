@@ -1,7 +1,7 @@
 import { useStore } from './store';
 const D = {
   home: ['Home', 'होम'], report: ['Report', 'शिकायत करें'], track: ['Track', 'ट्रैक करें'], map: ['CityPulse map', 'सिटीपल्स नक्शा'], dashboard: ['Dashboard', 'डैशबोर्ड'],
-  officer: ['Officer', 'अधिकारी'], worker: ['Field worker', 'फील्ड कर्मी'], analytics: ['Analytics', 'विश्लेषण'], twin: ['3D City', '3D शहर'], settings: ['Settings', 'सेटिंग्स'],
+  officer: ['Officer', 'अधिकारी'], worker: ['Field worker', 'फील्ड कर्मी'], analytics: ['Analytics', 'विश्लेषण'], live: ['Live Map', 'लाइव मैप'], settings: ['Settings', 'सेटिंग्स'],
   login: ['Log in', 'लॉग इन'], signup: ['Sign up', 'साइन अप'], logout: ['Log out', 'लॉग आउट'], tagline: ['Your voice. Your city. Your change.', 'आपकी आवाज़। आपका शहर। आपका बदलाव।'],
   heroTitle: ['A Better City Begins With You.', 'बेहतर शहर की शुरुआत आपसे होती है।'],
   heroSub: ['Photograph or simply speak about a pothole, garbage pile, broken streetlight or leaking pipe. CivicAI turns it into an organised complaint, routes it to the right department and lets you track it to resolution.', 'गड्ढे, कचरे, खराब स्ट्रीटलाइट या लीक पाइप की फोटो लें या बस बोलें। CivicAI उसे व्यवस्थित शिकायत बनाता है, सही विभाग तक भेजता है और समाधान तक ट्रैक करने देता है।'],

@@ -11,7 +11,7 @@ import { AllFeatures, How, Privacy } from './pages/Info';
 import { Skeleton } from './components/ui';
 import { useStore } from './lib/store';
 const Analytics = lazy(() => import('./pages/Analytics'));
-const Twin = lazy(() => import('./pages/Twin'));
+const LiveView = lazy(() => import('./pages/LiveView'));
 
 function Need({ children }: { children: JSX.Element }) { const me = useMe(); const loc = useLocation(); return me ? children : <Navigate to={`/?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />; }
 const homeOf = (r: string) => (r === 'officer' || r === 'admin' ? '/officer' : r === 'worker' ? '/worker' : '/app');
@@ -38,7 +38,7 @@ export default function App() {
           <Route path="/report" element={<Need><Report /></Need>} />
           <Route path="/track" element={<Need><TrackList /></Need>} /><Route path="/track/:id" element={<Need><TrackDetail /></Need>} />
           <Route path="/officer" element={<Need><Officer /></Need>} /><Route path="/worker" element={<Need><Worker /></Need>} />
-          <Route path="/analytics" element={<Need><Analytics /></Need>} /><Route path="/twin" element={<Need><Twin /></Need>} />
+          <Route path="/analytics" element={<Need><Analytics /></Need>} /><Route path="/live" element={<Need><LiveView /></Need>} /><Route path="/twin" element={<Navigate to="/live" replace />} />
           <Route path="/settings" element={<Need><Settings /></Need>} /><Route path="/admin" element={<Need><Admin /></Need>} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

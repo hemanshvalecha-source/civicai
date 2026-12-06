@@ -1,3 +1,4 @@
+import { gLinks } from '../lib/gmaps';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CATEGORIES, Complaint, JMC, STATUS, STATUS_ORDER, photo } from '../lib/data';
@@ -133,7 +134,7 @@ export function TrackDetail() {
           </div>}
         </div> : <div className="card"><Img src={c.images[0] || photo(CATEGORIES[c.category].photo, 900)} alt={c.title} example={c.exampleImages || !c.images[0]} className="tall" /></div>}
         <div className="card"><h3>Details</h3><p style={{ whiteSpace: 'pre-wrap' }}>{c.description}</p>
-          <div className="kv"><span>Department</span><b>{c.department}</b><span>Area</span><b>{c.area}, Jabalpur</b><span>Reported</span><b>{new Date(c.createdAt).toLocaleString()}</b><span>Channel</span><b>{c.channel} · {c.language}</b><span>AI mode</span><b>{c.aiMode === 'live' ? 'Live AI' : c.aiMode === 'device' ? 'On-device AI (CLIP) + citizen confirmation' : c.aiMode === 'demo' ? 'Demonstration analysis' : c.aiMode === 'rules' ? 'On-device language rules' : 'Manual'}</b><span>Reports</span><b>{c.confirmations + 1 + sim} independent</b>{c.inspectionAt && <><span>Inspection</span><b>{new Date(c.inspectionAt).toLocaleString()}</b></>}</div>
+          <div className="kv"><span>Department</span><b>{c.department}</b><span>Area</span><b>{c.area}, Jabalpur <span className="g-links"><a href={gLinks('', c).maps} target="_blank" rel="noopener noreferrer">Google Maps ↗</a> · <a href={gLinks('', c).street} target="_blank" rel="noopener noreferrer">Street View ↗</a> · <Link to="/live">Live view</Link></span></b><span>Reported</span><b>{new Date(c.createdAt).toLocaleString()}</b><span>Channel</span><b>{c.channel} · {c.language}</b><span>AI mode</span><b>{c.aiMode === 'live' ? 'Live AI' : c.aiMode === 'device' ? 'On-device AI (CLIP) + citizen confirmation' : c.aiMode === 'demo' ? 'Demonstration analysis' : c.aiMode === 'rules' ? 'On-device language rules' : 'Manual'}</b><span>Reports</span><b>{c.confirmations + 1 + sim} independent</b>{c.inspectionAt && <><span>Inspection</span><b>{new Date(c.inspectionAt).toLocaleString()}</b></>}</div>
           <details><summary>Why this priority?</summary><ul className="small">{c.severityReasons.map((r) => <li key={r}>{r}</li>)}</ul>{c.overrideReason && <p className="small"><b>Officer override:</b> {c.overrideReason}</p>}</details></div>
       </div>
       <div>
