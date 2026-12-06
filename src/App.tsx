@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { DemoGuide, FirstVisit, Nav, useMe } from './components/shell';
+import { FirstVisit, Nav, Sidebar, Topbar, useMe } from './components/shell';
 import CivicBot from './components/CivicBot';
 import Landing from './pages/Landing';
 import Report from './pages/Report';
@@ -18,16 +18,13 @@ const homeOf = (r: string) => (r === 'officer' || r === 'admin' ? '/officer' : r
 function Start() { const me = useMe(); const loc = useLocation(); const next = new URLSearchParams(loc.search).get('next'); return me ? <Navigate to={next || homeOf(me.role)} replace /> : <Welcome />; }
 
 export default function App() {
-  const me = useMe(); const s = useStore((x) => x.settings); const demoOpen = useStore((x) => x.demo.open); const loc = useLocation();
-  useEffect(() => { document.documentElement.classList.toggle('demo-open', demoOpen); }, [demoOpen]);
+  const me = useMe(); const s = useStore((x) => x.settings); const loc = useLocation(); const [sb, setSb] = useState(false);
   useEffect(() => {
     const b = document.documentElement;
     b.dataset.theme = s.theme; b.lang = s.lang;
     b.classList.toggle('hc', s.contrast); b.classList.toggle('large', s.largeText); b.classList.toggle('simple', s.simple); b.classList.toggle('lowdata', s.lowData); b.classList.toggle('rm', s.reducedMotion);
   }, [s]);
-  return <>
-    <a href="#main" className="skip">Skip to content</a>
-    <Nav />
+  const routes = (
     <div key={loc.pathname} className="route-anim">
       <Suspense fallback={<div className="container section"><Skeleton h={40} w="40%" /><br /><Skeleton h={300} /></div>}>
         <Routes>
@@ -44,6 +41,10 @@ export default function App() {
         </Routes>
       </Suspense>
     </div>
-    <CivicBot />{me && <><DemoGuide /><FirstVisit /></>}
+  );
+  return <>
+    <a href="#main" className="skip">Skip to content</a>
+    {me ? <div className="app-shell"><Sidebar open={sb} onClose={() => setSb(false)} /><div className="app-main"><Topbar onMenu={() => setSb(true)} />{routes}</div></div> : <><Nav />{routes}</>}
+    <CivicBot />{me && <FirstVisit />}
   </>;
 }
