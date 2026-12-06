@@ -1,0 +1,96 @@
+# CivicAI — AI-powered smart civic governance platform
+
+**Your voice. Your city. Your change.**
+
+CivicAI turns a citizen's photo, Hindi/English voice note or typed text into an organised, routed and trackable civic complaint: pothole, garbage dumping, broken streetlight, water leakage, blocked drainage, damaged road or illegal waste. Jabalpur Municipal Corporation (JMC) is used as the pilot example.
+
+> Hackathon prototype. All demo complaints, accounts and statistics are **fictional and labelled**. CivicAI is not a government portal and not an emergency service (dial **112** in emergencies).
+
+## Quick start
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type-check + production build into dist/
+```
+
+### Deploy on Vercel
+1. Import this GitHub repository in Vercel (framework preset: **Vite**; build `npm run build`; output `dist`).
+2. Optional: add `ANTHROPIC_API_KEY` under *Project → Settings → Environment Variables* to switch on real AI image + language analysis (see `.env.example`). Without it the app runs in clearly labelled demonstration mode.
+3. `vercel.json` handles SPA routing and security headers; `api/analyze.ts` deploys automatically as a serverless function.
+
+## Judge demo (13 steps, ~3 minutes, no sign-up)
+On first visit, a short "How CivicAI works" guide opens → **Start the judge demo**. The guide panel tracks progress and has a **Go** button for each step:
+
+1. Upload the sample *garbage dumping* photo (CivicVision).
+2. See the analysis: **live AI** if a key is configured, otherwise **"Demonstration analysis"** (pre-labelled sample, no fake confidence score).
+3. Add a Hindi voice report with JanVaani (mic, or "Use sample Hindi transcript" when no mic). Sample: *"हमारे मोहल्ले में तीन दिनों से बहुत सारा कचरा पड़ा है और सफाई नहीं हुई है।"* → Garbage · Sanitation · 3 days · location awaiting confirmation.
+4. Answer the follow-up questions with one tap and confirm (read-back available).
+5. Review SmartMerge's possible duplicate (category, distance, wording, time, image fingerprint).
+6. Submit (gets a `DEMO-CIV-xxxx` id, kept separate from official numbers).
+7. Switch to the municipal officer → 8. Assign department & field worker.
+9. Switch to the field worker → 10. Start work and upload the resolution photo.
+11. Back to the citizen (notification arrives) → 12. Compare before/after with FixProof and confirm.
+13. Open analytics: every KPI recalculates from the records.
+
+**Reset demo** is at the bottom of the guide (and in Settings).
+
+## What is implemented
+
+| Area | Implemented |
+|---|---|
+| Branding | Original SVG logo (skyline + pin + voice waveform), Midnight Navy / Electric Blue / Civic Teal palette, light/dark mode |
+| Landing | Sticky nav, EN/हिन्दी switch, cinematic hero (photo + animated SVG smart-city with streetlights, vehicles, markers), live AI recognition demo card, How it works, category photo cards, features, municipal integration, demo-labelled impact stats, FAQ, contact, privacy |
+| Auth | Login, sign-up (all fields, validation, show/hide, strength meter, consent), forgot password, profile, logout, one-click demo accounts for 4 roles; self-registration always creates a citizen, privileged roles only via Admin |
+| CivicVision | Camera (getUserMedia) or upload, EXIF/GPS stripping + compression on canvas, rotate / crop / pixel-blur for faces and number plates, scanning animation, bounding boxes **only** when the AI returns regions, uncertainty → manual categorisation, safety guidance |
+| JanVaani | Big animated mic, live waveform, timer (60 s cap), start/stop/cancel, live transcription (Web Speech API, hi-IN / en-IN / Hinglish), editable transcript, typed fallback, follow-up questions, spoken read-back, audio never stored |
+| Multimodal engine | Photo + voice + text merged into one structured complaint; conflicts between photo and words trigger a clarification question; all fields editable before submit |
+| Severity | Explainable points system (visible damage, hazard, obstruction, duration, nearby facilities, independent reports); emotional wording explicitly ignored; officer override with reason |
+| SmartMerge | Weighted score from category, haversine distance, Jaccard text similarity, recency and 64-bit perceptual image hash; side-by-side comparison; follow + add evidence or submit as different; officer merge review; never auto-merges |
+| CivicConnect | JMC portal handoff with copy-ready complaint + links, email draft (only to an address the citizen verifies), API adapter shown as disabled until authorised; explicit consent preview; official number recorded separately from demo IDs |
+| Tracking | 10 statuses, animated timeline, search by ID / category / date / status, in-app notifications for each change |
+| FixProof | Before/after slider, resolve / still exists / request inspection, reopen with reason |
+| CityPulse | Leaflet + OpenStreetMap, clustered colour-coded markers, heatmap, category / severity / status / area filters, area statistics, map/list switch, privacy-safe popups |
+| Officer | Queue (list / Kanban / map), AI suggestions with reasons, acknowledge, assign department + worker, schedule inspection, override priority, escalate, merge review, evidence review; actions labelled "simulated municipal action (demo)" |
+| Field worker | Mobile-first big-button task list, notes, before/after photos, completion request |
+| Analytics | Animated KPI counters, category donut, 14-day line, area and department bars, channel usage (voice/camera/text), SmartMerge and community stats, all computed from records |
+| CivicBot | Floating bilingual assistant, voice input, spoken replies, suggestions, typing indicator, clear; answers "What is the status of my pothole complaint?" / "मेरी शिकायत कब दर्ज हुई थी?" from real records and never invents deadlines |
+| 3D digital twin | Lazy-loaded three.js city (textured buildings, roads, parks, streetlights, moving vehicles), clickable complaint pins, orbit / bird's-eye / street-level, filter; labelled "Illustrative model"; 2D map alternative |
+| Accessibility | Hindi/English UI, large text, high contrast, simple-language mode, low-bandwidth mode, reduced motion (+ OS setting), read-aloud, voice navigation (say "report", "map"…), keyboard focus, skip link, ARIA labels, offline drafts with delete controls |
+
+## Architecture
+
+```
+src/
+  lib/data.ts      types, categories → departments, statuses, Jabalpur areas, fictional seed data, photo ids
+  lib/nlp.ts       Hindi/English/Hinglish rules engine, explainable severity, SmartMerge duplicate scoring
+  lib/ai.ts        client for /api/analyze with honest fallbacks (live / demo / unavailable)
+  lib/store.ts     state, permission-checked actions (citizen / officer / worker / admin), notifications, audit log
+  lib/media.ts     image privacy/compression, perceptual hash, speech recognition & synthesis
+  pages/…          Landing, Report, Citizen (dashboard, tracking, CivicConnect, FixProof), Ops (map, officer, worker), Analytics, Twin, Auth/Settings/Admin, Info
+api/analyze.ts     Vercel serverless function: validates input, rate-limits, calls Claude vision server-side, validates JSON output
+```
+
+Data models: users (citizens, officers, field workers, admins), departments, complaints, evidence (images / after photo / notes), duplicate links, status history, notifications and audit logs (see `src/lib/data.ts`).
+
+## Implemented vs future integrations (honest status)
+
+| Capability | Status in this build | Production path |
+|---|---|---|
+| Image recognition | Real only when `ANTHROPIC_API_KEY` is set; otherwise sample photos show labelled demo analysis and own photos ask for manual category | Keep server-side; add fine-tuned detector for bounding boxes |
+| Hindi/English NLP | Working on-device rules engine (categories, duration, obstruction, hazard, area) + AI when configured | Add IndicTrans / Bhashini for more Indian languages |
+| Speech-to-text | Browser Web Speech API (Chrome/Edge/Android best); typed fallback elsewhere | Server ASR for low-end devices |
+| Accounts & database | Browser localStorage, SHA-256 hashed passwords, demo accounts | Supabase/Auth0/Clerk auth + Postgres with row-level security; keys only in Vercel env vars |
+| Municipal submission | Portal handoff + email draft + disabled API adapter | Enable only after an authorised JMC integration; show official status only on genuine acknowledgement |
+| External notifications | In-app only | SMS/WhatsApp/email via configured provider with opt-in |
+
+## Security & privacy
+- No secrets in the frontend; AI key only in server env vars; `.env` is git-ignored.
+- `/api/analyze` validates image type/size and text length, rate-limits per IP and validates the model's JSON before returning it.
+- Role checks on every privileged action; privileged roles cannot be self-assigned.
+- Photos re-encoded to strip metadata; blur tool; maps show general areas only; no public profiles or leaderboards.
+
+## Credits
+- Photos: [Unsplash](https://unsplash.com) contributors, used under the [Unsplash License](https://unsplash.com/license) and served from Unsplash's CDN; shown with an "Example photo" tag.
+- Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Official portal links: [JMC complaint registration](https://mayorhelplinejmc.com/Complaint/complaint), [JMC complaint tracking](https://mayorhelplinejmc.com/Complaint/track-complaint).
