@@ -95,3 +95,6 @@ Data models: users (citizens, officers, field workers, admins), departments, com
 - Photos: [Unsplash](https://unsplash.com) contributors, used under the [Unsplash License](https://unsplash.com/license) and served from Unsplash's CDN; shown with an "Example photo" tag.
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - Official portal links: [JMC complaint registration](https://mayorhelplinejmc.com/Complaint/complaint), [JMC complaint tracking](https://mayorhelplinejmc.com/Complaint/track-complaint).
+
+## UI template / design system
+The interface follows the **[shadcn/ui](https://ui.shadcn.com) design system (MIT licence)**: its neutral design tokens, card/button/input styles and its "sidebar + topbar" dashboard block layout, re-implemented in plain CSS with CivicAI's colours (Midnight Navy #0B1930, Electric Blue #2563EB, Civic Teal #0D9488). Typeface: **[Geist](https://vercel.com/font)** by Vercel (SIL Open Font License). Icons are drawn in the [Lucide](https://lucide.dev) style (ISC licence).
