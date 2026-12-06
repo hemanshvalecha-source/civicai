@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { AREAS, CATEGORIES, Category, Complaint, SEVERITY } from '../lib/data';
-import { useStore } from '../lib/store';
+import { AREAS, CATEGORIES, Category, Complaint, SEVERITY, STATUS } from '../lib/data';
+import { getState, useStore } from '../lib/store';
 import { CatBadge, Img, SevBadge, StatusBadge, timeAgo } from '../components/ui';
 import { Page } from '../components/shell';
 import { embedUrl, gLinks, GMAPS_KEY, GView, placeQuery } from '../lib/gmaps';
@@ -13,34 +13,63 @@ import { embedUrl, gLinks, GMAPS_KEY, GView, placeQuery } from '../lib/gmaps';
  *  Complaint pins are fictional demo records placed at approximate points in real Jabalpur localities. */
 type Sel = { kind: 'place'; name: string; lat: number; lng: number; free?: boolean } | { kind: 'complaint'; c: Complaint };
 
+function popCard(c: Complaint) {
+  const k = CATEGORIES[c.category]; const sv = SEVERITY[c.severity]; const st = STATUS[c.status]; const l = gLinks('', c);
+  const d = document.createElement('div'); d.className = 'lv-popcard';
+  d.innerHTML = `${c.images[0] ? `<div class="ph"><img src="${c.images[0]}" alt="" /><span>Example photo</span></div>` : ''}<b class="t"></b><div class="bd"><span style="--c:${sv.color}"></span><span style="--c:${st.color}"></span></div><small></small><div class="ac"><a href="${l.street}" target="_blank" rel="noopener noreferrer">🚶 Street View</a><a href="${l.maps}" target="_blank" rel="noopener noreferrer">🗺️ Google Maps</a><a class="go" href="/track/${c.id}">Open ${c.id} →</a></div>`;
+  (d.querySelector('.t') as HTMLElement).textContent = `${k.icon} ${c.title}`;
+  const bd = d.querySelectorAll('.bd span'); bd[0].textContent = `${sv.en} priority`; bd[1].textContent = st.en;
+  (d.querySelector('small') as HTMLElement).textContent = `${c.area}, Jabalpur · approximate point · fictional demo record`;
+  return d;
+}
+
 export default function LiveView() {
-  const all = useStore((s) => s.complaints.filter((c) => !c.mergedInto));
+  const complaints = useStore((s) => s.complaints); const all = useMemo(() => complaints.filter((c) => !c.mergedInto), [complaints]);
   const [cat, setCat] = useState<Category | ''>(''); const [openOnly, setOpenOnly] = useState(true);
   const gol = AREAS.find((a) => a.name === 'Gol Bazar')!;
   const [sel, setSel] = useState<Sel>({ kind: 'place', name: gol.name, lat: gol.lat, lng: gol.lng });
   const [view, setView] = useState<GView>('satellite'); const [search, setSearch] = useState(''); const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState<Complaint | null>(null);
   const items = useMemo(() => all.filter((c) => (!cat || c.category === cat) && (!openOnly || c.status !== 'resolved')), [all, cat, openOnly]);
-  const el = useRef<HTMLDivElement>(null); const map = useRef<L.Map | null>(null); const layer = useRef<L.LayerGroup | null>(null); const here = useRef<L.Marker | null>(null);
+  const el = useRef<HTMLDivElement>(null); const map = useRef<L.Map | null>(null); const layer = useRef<L.LayerGroup | null>(null); const pins = useRef(new Map<string, { mk: L.Marker; sig: string }>()); const first = useRef(true); const seen = useRef(new Set<string>()); const here = useRef<L.Marker | null>(null);
 
   useEffect(() => {
     const m = L.map(el.current!, { zoomControl: true, scrollWheelZoom: false }).setView([23.168, 79.935], 13);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(m);
-    m.on('focus', () => m.scrollWheelZoom.enable()); map.current = m;
-    return () => { m.remove(); map.current = null; };
+    m.on('focus click', () => m.scrollWheelZoom.enable()); m.on('mouseout', () => m.scrollWheelZoom.disable());
+    layer.current = L.layerGroup().addTo(m); map.current = m;
+    const Locate = L.Control.extend({ onAdd: () => { const b = L.DomUtil.create('button', 'lv-locate'); b.type = 'button'; b.title = 'Show issues near me'; b.textContent = '◎'; L.DomEvent.on(b, 'click', (ev) => { L.DomEvent.stop(ev); navigator.geolocation?.getCurrentPosition((p) => { m.flyTo([p.coords.latitude, p.coords.longitude], 15); L.circleMarker([p.coords.latitude, p.coords.longitude], { radius: 8, color: '#fff', weight: 3, fillColor: '#2563EB', fillOpacity: 1 }).addTo(m).bindTooltip('You are here'); }); }); return b; } });
+    new Locate({ position: 'topleft' }).addTo(m);
+    return () => { m.remove(); map.current = null; pins.current.clear(); };
   }, []);
 
-  // Animated pins: staggered drop-in, pulsing severity ring for unresolved issues.
+  // Animated pins, updated in place: first load drops in one by one; a report that arrives later lands with a ripple + toast;
+  // status / priority changes restyle the pin live. Hover = photo preview, click = photo card on the map.
   useEffect(() => {
-    const m = map.current; if (!m) return;
-    layer.current?.remove(); const g = L.layerGroup();
+    const g = layer.current; if (!g) return;
+    const ids = new Set(items.map((c) => c.id));
+    pins.current.forEach((v, id) => { if (!ids.has(id)) { g.removeLayer(v.mk); pins.current.delete(id); } });
+    let fresh: Complaint | null = null;
     items.forEach((c, i) => {
       const k = CATEGORIES[c.category]; const sv = SEVERITY[c.severity]; const res = c.status === 'resolved';
+      const isNew = !first.current && !seen.current.has(c.id); seen.current.add(c.id); if (isNew) fresh = c;
+      const sig = `${c.status}|${c.severity}|${c.category}`; const old = pins.current.get(c.id);
+      if (old && old.sig === sig) return;
       const icon = L.divIcon({ className: '', iconSize: [40, 48], iconAnchor: [20, 46],
-        html: `<div class="lv-pin ${res ? 'res' : ''} sev-${c.severity}" style="--c:${k.color};--s:${sv.color};--d:${i * 70}ms">${res ? '' : '<i class="lv-pulse"></i><i class="lv-pulse b"></i>'}<div class="lv-head"><span>${res ? '✓' : k.icon}</span></div><b class="lv-shadow"></b></div>` });
+        html: `<div class="lv-pin ${res ? 'res' : ''} ${isNew ? 'new' : ''} ${old ? 'upd' : ''} sev-${c.severity}" style="--c:${k.color};--s:${sv.color};--d:${first.current ? i * 70 : 0}ms">${res ? '' : '<i class="lv-pulse"></i><i class="lv-pulse b"></i>'}<div class="lv-head"><span>${res ? '✓' : k.icon}</span></div><b class="lv-shadow"></b></div>` });
+      if (old) { old.mk.setIcon(icon); old.sig = sig; return; }
       const mk = L.marker([c.lat, c.lng], { icon, title: `${k.en} · ${c.area} (demo)`, keyboard: true, riseOnHover: true });
-      mk.on('click', () => setSel({ kind: 'complaint', c })); g.addLayer(mk);
+      const tip = document.createElement('div'); tip.className = 'lv-hover';
+      tip.innerHTML = `${c.images[0] ? `<img src="${c.images[0]}" alt="" />` : ''}<div><b></b><small></small></div>`;
+      (tip.querySelector('b') as HTMLElement).textContent = `${k.icon} ${c.title}`;
+      (tip.querySelector('small') as HTMLElement).textContent = `${c.area} · ${sv.en} priority · demo`;
+      mk.bindTooltip(tip, { direction: 'top', offset: [0, -44], className: 'lv-tt', opacity: 1 });
+      mk.bindPopup(() => popCard(c), { maxWidth: 280, className: 'lv-pop', offset: [0, -40] });
+      mk.on('click', () => { mk.closeTooltip(); setSel({ kind: 'complaint', c: getState().complaints.find((x) => x.id === c.id) || c }); });
+      g.addLayer(mk); pins.current.set(c.id, { mk, sig });
     });
-    g.addTo(m); layer.current = g;
+    first.current = false;
+    if (fresh) { const f: Complaint = fresh; setToast(f); map.current?.flyTo([f.lat, f.lng], 16, { duration: 1.2 }); const t = setTimeout(() => setToast(null), 6000); return () => clearTimeout(t); }
   }, [items]);
 
   // Fly to selection + "you are looking here" marker.
@@ -60,7 +89,7 @@ export default function LiveView() {
   const openCount = all.filter((c) => c.status !== 'resolved').length;
 
   return <Page><div className="container-wide section lv">
-    <div className="page-head"><div><h1>Live city view <small className="muted">real map · Google Maps</small></h1>
+    <div className="page-head"><div><h1><span className="lv-live"><i />LIVE</span> Live city view <small className="muted">real map · Google Maps</small></h1>
       <p className="muted">See any Jabalpur spot from your phone: real streets, satellite imagery and Google Street View. <span className="badge demo-b">Pins are fictional demo complaints</span></p></div>
       <div className="lv-stats"><b>{openCount}</b><span>open issues</span><b>{AREAS.length}</b><span>localities</span></div></div>
 
@@ -74,7 +103,8 @@ export default function LiveView() {
     <div className="lv-grid">
       <div className="lv-mapwrap"><div ref={el} className="map lv-map" role="region" aria-label="Real map of Jabalpur with complaint pins" tabIndex={0} />
         <div className="lv-legend glass">{Object.entries(SEVERITY).map(([k, v]) => <span key={k}><i style={{ background: v.color }} />{v.en}</span>)}<span><i style={{ background: '#22C55E' }} />✓ Resolved</span></div>
-        <p className="lv-tip">Tap a pin to see the place on Google Maps →</p></div>
+        <p className="lv-tip">Hover a pin for a photo · tap it for details & Street View</p>
+        {toast && <button className="lv-toast" key={toast.id} onClick={() => setSel({ kind: 'complaint', c: toast })}><i />New report just now: {CATEGORIES[toast.category].icon} {CATEGORIES[toast.category].en} in {toast.area}</button>}</div>
 
       <aside className="lv-side card">
         <div className="lv-side-head"><div><small className="muted">{sel.kind === 'place' ? 'Viewing place' : 'Viewing complaint location'}</small><h3>📍 {title}, Jabalpur</h3></div>

@@ -25,6 +25,11 @@ function commit(next: State) {
   subs.forEach((f) => f());
 }
 export const getState = () => state;
+// Live sync between open tabs: a report filed in one tab appears on the map in another (this tab keeps its own login & settings).
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => {
+  if (e.key !== KEY || !e.newValue) return;
+  try { const s = JSON.parse(e.newValue) as State; state = { ...state, complaints: s.complaints, notifications: s.notifications, dupLinks: s.dupLinks, audit: s.audit, seq: s.seq }; subs.forEach((f) => f()); } catch { /* ignore */ }
+});
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export function useStore<T>(sel: (s: State) => T): T { const s = useSyncExternalStore(subscribe, () => state); return sel(s); }
 export const set = (fn: (s: State) => Partial<State>) => commit({ ...state, ...fn(state) });
