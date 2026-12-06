@@ -308,3 +308,4 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .lv-toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:600;display:flex;align-items:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:.85rem;background:#fff;color:#0B1930;padding:10px 16px;border-radius:999px;box-shadow:0 14px 34px -10px rgba(11,25,48,.5);animation:lvToast .5s cubic-bezier(.34,1.56,.64,1)}.lv-toast i{width:9px;height:9px;border-radius:50%;background:#DC2626;animation:lvBlink 1s infinite}
 @keyframes lvToast{from{transform:translate(-50%,-30px);opacity:0}}
 .rm .lv-pin.new,.rm .lv-live i,.rm .lv-toast{animation:none!important}
+.listening{color:#dc2626;animation:fadeIn .5s infinite alternate}

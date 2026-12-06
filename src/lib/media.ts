@@ -57,7 +57,8 @@ export const speechSupported = () => Boolean((window as any).SpeechRecognition |
 export function createRecognizer(lang: string, onText: (finalText: string, interim: string) => void, onEnd: () => void, onError: (e: string) => void) {
   const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition; if (!SR) return null;
   const r = new SR(); r.lang = lang; r.interimResults = true; r.continuous = true; let finalText = '';
-  r.onresult = (e: any) => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finalText += t + ' '; else interim += t; } onText(finalText.trim(), interim); };
+  r.maxAlternatives = 1;
+  r.onresult = (e: any) => { let interim = ''; finalText = ''; for (let i = 0; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finalText += t + ' '; else interim += t; } onText(finalText.trim(), interim); };
   r.onend = onEnd; r.onerror = (e: any) => onError(e.error || 'speech-error');
   return r;
 }

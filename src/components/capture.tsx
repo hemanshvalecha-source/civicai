@@ -52,30 +52,68 @@ export function ImageEditor({ src, onChange }: { src: string; onChange: (s: stri
 }
 
 export const SAMPLE_HI = 'हमारे मोहल्ले में तीन दिनों से बहुत सारा कचरा पड़ा है और सफाई नहीं हुई है।';
-/** JanVaani: voice-first input with waveform, timer, live transcript. Audio is never recorded or stored. */
+const SR_ERRORS: Record<string, string> = {
+  'not-allowed': 'Microphone is blocked. Click the 🔒 lock icon left of the web address → Microphone → Allow, then reload the page and tap the mic again.',
+  'service-not-allowed': 'Microphone is blocked for this site. Click the 🔒 lock icon → Site settings → Microphone → Allow, then reload.',
+  'audio-capture': 'No microphone was found. Plug in or enable a microphone (Windows Settings → Privacy → Microphone → allow apps/Chrome), or type below.',
+  'network': "Chrome's speech service could not be reached. Check your internet connection and try again, or type below.",
+  'language-not-supported': 'This language is not supported by your browser\'s speech service. Try English (India) or type below.',
+  'bad-grammar': 'Speech recognition failed. Please try again or type below.',
+};
+/** JanVaani: voice-first input with live transcript. Audio is never recorded or stored. */
 export function JanVaani({ value, onChange, lang, setLang, onDone }: { value: string; onChange: (s: string) => void; lang: string; setLang: (l: string) => void; onDone?: (t: string) => void }) {
-  const [rec, setRec] = useState(false); const [secs, setSecs] = useState(0); const [interim, setInterim] = useState(''); const [err, setErr] = useState('');
-  const canvas = useRef<HTMLCanvasElement>(null); const ctx = useRef<{ stream?: MediaStream; ac?: AudioContext; raf?: number; r?: any; timer?: number; base: string }>({ base: '' });
+  const [rec, setRec] = useState(false); const [secs, setSecs] = useState(0); const [interim, setInterim] = useState(''); const [err, setErr] = useState(''); const [heard, setHeard] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const ctx = useRef<{ stream?: MediaStream; ac?: AudioContext; raf?: number; r?: any; timer?: number; base: string; finalText: string; wanted: boolean; restarts: number }>({ base: '', finalText: '', wanted: false, restarts: 0 });
+  const valueRef = useRef(value); valueRef.current = value;
   const supported = speechSupported();
-  const stopAll = () => {
-    const c = ctx.current; c.r?.stop(); c.stream?.getTracks().forEach((t) => t.stop()); c.ac?.close(); if (c.raf) cancelAnimationFrame(c.raf); clearInterval(c.timer); setRec(false); setInterim('');
+  const secure = typeof window !== 'undefined' && window.isSecureContext;
+  const cleanup = () => {
+    const c = ctx.current; c.wanted = false;
+    try { c.r?.abort?.(); } catch { /* already stopped */ }
+    c.stream?.getTracks().forEach((t) => t.stop()); c.stream = undefined; c.ac?.close().catch(() => {}); c.ac = undefined;
+    if (c.raf) cancelAnimationFrame(c.raf); clearInterval(c.timer); setRec(false); setInterim('');
   };
-  useEffect(() => stopAll, []);
-  const start = async () => {
-    setErr(''); const c = ctx.current; c.base = value ? value + ' ' : '';
+  useEffect(() => cleanup, []);
+  const finish = () => { const c = ctx.current; c.wanted = false; try { c.r?.stop(); } catch { /* noop */ } setTimeout(() => { cleanup(); onDone?.(valueRef.current); }, 400); };
+  const startWave = async () => {
+    // Optional visual only. Failure here never blocks speech recognition.
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); c.stream = stream;
+      const c = ctx.current; const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); c.stream = stream;
       const ac = new AudioContext(); c.ac = ac; const an = ac.createAnalyser(); an.fftSize = 64; ac.createMediaStreamSource(stream).connect(an);
       const data = new Uint8Array(an.frequencyBinCount);
-      const draw = () => {
-        const cv = canvas.current; if (cv) { const g = cv.getContext('2d')!; an.getByteFrequencyData(data); g.clearRect(0, 0, cv.width, cv.height);
-          const n = 28; const w = cv.width / n; for (let i = 0; i < n; i++) { const v = data[i % data.length] / 255; const h = Math.max(4, v * cv.height); g.fillStyle = i % 2 ? '#0D9488' : '#2563EB'; g.beginPath(); (g as any).roundRect?.(i * w + 2, (cv.height - h) / 2, w - 4, h, 3); g.fill(); } }
-        c.raf = requestAnimationFrame(draw);
-      }; draw();
-    } catch { setErr('Microphone permission was denied or no microphone found. You can type instead.'); return; }
-    const r = createRecognizer(lang.split('|')[0], (fin, inter) => { onChange((c.base + fin).trim()); setInterim(inter); }, () => { stopAll(); }, (e) => { if (e !== 'aborted' && e !== 'no-speech') setErr(`Speech recognition error: ${e}. You can type or edit below.`); });
-    c.r = r; r?.start(); setSecs(0); setRec(true);
-    c.timer = window.setInterval(() => setSecs((s) => { if (s >= 59) { stopAll(); } return s + 1; }), 1000);
+      const draw = () => { const cv = canvas.current; if (cv) { const g = cv.getContext('2d')!; an.getByteFrequencyData(data); g.clearRect(0, 0, cv.width, cv.height);
+        const n = 28; const w = cv.width / n; for (let i = 0; i < n; i++) { const v = data[i % data.length] / 255; const h = Math.max(4, v * cv.height); g.fillStyle = i % 2 ? '#0D9488' : '#2563EB'; g.fillRect(i * w + 2, (cv.height - h) / 2, w - 4, h); } }
+        c.raf = requestAnimationFrame(draw); }; draw();
+    } catch { /* waveform not available */ }
+  };
+  const launch = () => {
+    const c = ctx.current;
+    const r = createRecognizer(lang.split('|')[0], (fin, inter) => {
+      setHeard(true); setErr('');
+      onChange((c.base + (c.finalText ? c.finalText + ' ' : '') + fin).replace(/\s+/g, ' ').trim()); setInterim(inter);
+      c.restarts = 0;
+    }, () => {
+      // Chrome ends recognition after pauses: keep listening until the user presses stop.
+      if (c.wanted && c.restarts < 5) { c.restarts++; c.base = valueRef.current ? valueRef.current + ' ' : ''; c.finalText = ''; try { launch(); } catch { cleanup(); } }
+      else cleanup();
+    }, (e) => {
+      if (e === 'no-speech') { if (!heard) setErr("I didn't hear anything. Speak a little louder, closer to the mic."); return; }
+      if (e === 'aborted') return;
+      c.wanted = false; setErr(SR_ERRORS[e] || `Speech recognition error (${e}). You can type below instead.`);
+    });
+    if (!r) { setErr('Voice typing is not available in this browser. Please use Google Chrome or Microsoft Edge, or type below.'); cleanup(); return; }
+    c.r = r;
+    try { r.start(); } catch (e: any) { setErr('Could not start the microphone: ' + (e?.message || e)); cleanup(); }
+  };
+  const start = () => {
+    setErr(''); setHeard(false);
+    if (!secure) { setErr('Voice needs a secure (https) page. Open the site with https://'); return; }
+    const c = ctx.current; c.base = value ? value + ' ' : ''; c.finalText = ''; c.wanted = true; c.restarts = 0;
+    launch(); // recognition first: it asks for microphone permission itself
+    setTimeout(() => { if (ctx.current.wanted) startWave(); }, 700);
+    setSecs(0); setRec(true);
+    c.timer = window.setInterval(() => setSecs((s) => { if (s >= 89) finish(); return s + 1; }), 1000);
   };
   return (
     <div className="janvaani">
@@ -83,20 +121,21 @@ export function JanVaani({ value, onChange, lang, setLang, onDone }: { value: st
         <label className="muted small">Language <select value={lang} onChange={(e) => setLang(e.target.value)} disabled={rec}>
           <option value="hi-IN">हिन्दी (Hindi)</option><option value="en-IN">English (India)</option><option value="en-IN|hinglish">Hinglish</option>
         </select></label>
-        {!supported && <span className="badge warn-b">Live transcription not supported in this browser: type below</span>}
+        {!supported && <span className="badge warn-b">Voice typing needs Chrome or Edge: type below</span>}
       </div>
       <ol className="jv-steps"><li>Tap the mic</li><li>Say what, where and since when</li><li>Tap stop & check the text</li></ol>
       <div className="mic-wrap">
-        <button className={`mic ${rec ? 'rec' : ''}`} onClick={rec ? () => { stopAll(); onDone?.(value); } : start} disabled={!supported} aria-label={rec ? 'Stop recording' : 'Start speaking'}>
+        <button className={`mic ${rec ? 'rec' : ''}`} onClick={rec ? finish : start} disabled={!supported} aria-label={rec ? 'Stop recording' : 'Start speaking'}>
           <span>{rec ? '■' : '🎙️'}</span>
         </button>
-        {rec && <><canvas ref={canvas} width={280} height={56} className="wave" aria-hidden="true" /><div className="row gap center"><b className="timer">0:{String(secs).padStart(2, '0')} / 1:00</b><button className="btn ghost sm" onClick={() => { stopAll(); onChange(ctx.current.base.trim()); }}>Cancel</button></div></>}
+        {!rec && supported && <b className="muted small">Tap to speak</b>}
+        {rec && <><b className="listening">● Listening{lang.startsWith('hi') ? ' (हिन्दी)' : ''}… speak now</b><canvas ref={canvas} width={280} height={56} className="wave" aria-hidden="true" /><div className="row gap center"><b className="timer">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')} / 1:30</b><button className="btn ghost sm" onClick={() => { cleanup(); onChange(ctx.current.base.trim()); }}>Cancel</button></div></>}
       </div>
-      {err && <p className="warn">{err}</p>}
-      <textarea value={value + (interim ? ' ' + interim : '')} onChange={(e) => onChange(e.target.value)} rows={3} placeholder="Your words appear here. You can edit them. / आपके शब्द यहाँ दिखेंगे।" aria-label="Transcript (editable)" />
+      {err && <p className="warn" role="alert">⚠️ {err}</p>}
+      <textarea value={value + (interim ? ' ' + interim : '')} onChange={(e) => onChange(e.target.value)} rows={3} placeholder="Your words appear here. You can also type or edit. / आपके शब्द यहाँ दिखेंगे, आप टाइप भी कर सकते हैं।" aria-label="Transcript (editable)" />
       <div className="row gap wrap">
         <button className="chip" onClick={() => { onChange(SAMPLE_HI); setLang('hi-IN'); onDone?.(SAMPLE_HI); }}>🎧 Use sample Hindi transcript (demo, no mic)</button>
-        <span className="muted small">🔒 Audio is processed live by your browser's speech service and never recorded or stored by CivicAI.</span>
+        <span className="muted small">🔒 Speech is converted to text by your browser's speech service (Chrome/Edge send audio to their own servers). CivicAI never records or stores audio.</span>
       </div>
     </div>
   );
