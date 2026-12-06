@@ -18,7 +18,7 @@ export default function Report() {
   const lowData = useStore((s) => s.settings.lowData);
   const [phase, setPhase] = useState<Phase>('input');
   const [image, setImage] = useState<string | null>(null); const [sampleKey, setSampleKey] = useState<string | null>(null);
-  const [camera, setCamera] = useState(false); const [text, setText] = useState(''); const [speechLang, setSpeechLang] = useState(t.lang === 'hi' ? 'hi-IN' : 'hi-IN');
+  const [camera, setCamera] = useState(false); const [text, setText] = useState(qs.get('text') || ''); const [speechLang, setSpeechLang] = useState(t.lang === 'hi' ? 'hi-IN' : 'hi-IN');
   const [vision, setVision] = useState<VisionResult | null>(null);
   // structured complaint fields
   const [category, setCategory] = useState<Category | ''>(''); const [title, setTitle] = useState(''); const [desc, setDesc] = useState('');

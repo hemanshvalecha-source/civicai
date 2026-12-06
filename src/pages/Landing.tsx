@@ -1,177 +1,132 @@
-import { useEffect, useState } from 'react';
+// Public landing page.
+// Layout adapted from "Landing Page" by Start Bootstrap (MIT licence):
+// https://startbootstrap.com/theme/landing-page — navbar, masthead with inline form,
+// icons grid, alternating image showcases, three-column people section, call to action, footer.
+import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CATEGORIES, Category, JMC, SAMPLES, photo } from '../lib/data';
+import { JMC, photo } from '../lib/data';
+import { getState, loginAs, setDemoOpen, useStore } from '../lib/store';
 import { useT } from '../lib/i18n';
-import { loginAs, setDemoOpen, useStore } from '../lib/store';
-import { CatBadge, Counter, Img, Reveal, SevBadge } from '../components/ui';
-import { Footer, Page } from '../components/shell';
+import { Img, Reveal } from '../components/ui';
+import { Page } from '../components/shell';
 
-function CitySvg() {
-  // Animated smart-city illustration: skyline, road, streetlights, moving vehicles, civic markers.
-  return (
-    <svg className="city-svg" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs><linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#13284a" /><stop offset="1" stopColor="#0B1930" /></linearGradient></defs>
-      <g fill="url(#bg)" opacity=".95">
-        {[[0, 90, 70], [72, 60, 50], [125, 110, 60], [190, 40, 40], [235, 130, 80], [320, 80, 55], [380, 150, 70], [455, 70, 45], [505, 120, 90], [600, 95, 60], [665, 160, 70], [740, 75, 50], [795, 115, 85], [885, 60, 45], [935, 140, 70], [1010, 85, 60], [1075, 125, 75], [1155, 70, 45]].map(([x, h, w], i) => (
-          <g key={i}><rect x={x} y={170 - h} width={w} height={h} rx="2" />{Array.from({ length: Math.floor(h / 18) }).map((_, r) => Array.from({ length: Math.floor(w / 16) }).map((__, c) => <rect key={r + '-' + c} className="win" style={{ animationDelay: `${(i * 7 + r * 3 + c) % 11 * 0.6}s` }} x={x + 6 + c * 16} y={176 - h + r * 18} width="6" height="8" fill="#F8FAFC" opacity=".15" />))}</g>
-        ))}
-      </g>
-      <rect y="170" width="1200" height="50" fill="#0a1426" />
-      <line x1="0" x2="1200" y1="195" y2="195" stroke="#F8FAFC" strokeWidth="2" strokeDasharray="22 18" opacity=".35" className="lane" />
-      {[60, 260, 460, 660, 860, 1060].map((x, i) => (
-        <g key={x}><line x1={x} x2={x} y1="170" y2="128" stroke="#334155" strokeWidth="3" /><path d={`M${x} 128 h14`} stroke="#334155" strokeWidth="3" /><circle cx={x + 14} cy="131" r="4" fill={i === 3 ? '#475569' : '#FDE68A'} className={i === 3 ? 'broken' : 'lamp'} /></g>
-      ))}
-      <g className="car c1"><rect width="46" height="14" rx="5" y="180" fill="#2563EB" /><rect x="8" y="173" width="26" height="10" rx="4" fill="#3b82f6" /><circle cx="10" cy="195" r="4" fill="#0f172a" /><circle cx="36" cy="195" r="4" fill="#0f172a" /></g>
-      <g className="car c2"><rect width="36" height="12" rx="4" y="200" fill="#0D9488" /><circle cx="8" cy="212" r="3.5" fill="#0f172a" /><circle cx="28" cy="212" r="3.5" fill="#0f172a" /></g>
-      <g className="car c3"><rect width="60" height="18" rx="4" y="176" fill="#F8FAFC" opacity=".9" /><rect x="4" y="180" width="40" height="6" fill="#0D9488" /><circle cx="12" cy="195" r="4" fill="#0f172a" /><circle cx="48" cy="195" r="4" fill="#0f172a" /></g>
-      {[[690, 140, '#EAB308'], [330, 192, '#F59E0B'], [980, 168, '#0D9488']].map(([x, y, c], i) => (
-        <g key={i} className="pin" style={{ animationDelay: `${i * 0.7}s` }}><circle cx={x as number} cy={y as number} r="14" fill={c as string} opacity=".25" className="ring" /><circle cx={x as number} cy={y as number} r="5" fill={c as string} /></g>
-      ))}
-    </svg>
-  );
-}
+/** A little hand-drawn underline, like a marker stroke on paper. */
+const Scribble = () => <svg className="scribble" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15c40-7 80-10 125-8s95 5 120 1c15-2 30-5 49-4" fill="none" stroke="#2DD4BF" strokeWidth="4" strokeLinecap="round" /><path d="M20 21c55-5 120-6 190-3" fill="none" stroke="#2DD4BF" strokeWidth="2.4" strokeLinecap="round" opacity=".7" /></svg>;
 
-function AiDemoCard() {
-  const [i, setI] = useState(0); const [phase, setPhase] = useState<'scan' | 'done'>('scan');
-  const s = SAMPLES[i % 3];
-  useEffect(() => { setPhase('scan'); const a = setTimeout(() => setPhase('done'), 1700); const b = setTimeout(() => setI((x) => x + 1), 5200); return () => { clearTimeout(a); clearTimeout(b); }; }, [i]);
+export function SiteFooter() {
   return (
-    <div className="ai-card glass">
-      <div className="ai-img"><Img src={photo(s.key, 700)} alt={s.label} example />{phase === 'scan' && <><div className="scanline" /><div className="grid-ov" /></>}</div>
-      <div className="ai-out">
-        <div className="row between"><b>CivicVision AI</b><span className="badge demo-b">Demo labels</span></div>
-        {phase === 'scan' ? <div className="typing"><i /><i /><i /> <span className="muted small">Analysing photo…</span></div> : (
-          <div className="fade-in">
-            <div className="row gap wrap"><CatBadge c={s.category as Category} /><SevBadge s={s.severity} /></div>
-            <p className="small">{s.evidence}</p>
-            <p className="small muted">→ {CATEGORIES[s.category as Category].dept} · Jabalpur (pilot)</p>
-          </div>
-        )}
+    <footer className="sb-footer">
+      <div className="sb-container sb-footer-in">
+        <div>
+          <ul className="sb-inline">
+            <li><Link to="/how">How it works</Link></li><li>⋅</li>
+            <li><Link to="/privacy">Privacy policy</Link></li><li>⋅</li>
+            <li><a href={JMC.register} target="_blank" rel="noreferrer">JMC complaint portal</a></li><li>⋅</li>
+            <li><a href={JMC.track} target="_blank" rel="noreferrer">Track on JMC</a></li>
+          </ul>
+          <p className="sb-small">© 2026 CivicAI · a student project made in Jabalpur. Not an official government site, not an emergency service (dial 112).</p>
+          <p className="sb-small">Template: <a href="https://startbootstrap.com/theme/landing-page" target="_blank" rel="noreferrer">Landing Page by Start Bootstrap</a> (MIT) · Photos: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a> · Map data © OpenStreetMap</p>
+        </div>
+        <p className="hand">made with chai &amp; care in Jabalpur ♥</p>
       </div>
-    </div>
+    </footer>
   );
 }
 
 export default function Landing() {
-  const t = useT(); const nav = useNavigate(); const count = useStore((s) => s.complaints.length); const resolvedN = useStore((s) => s.complaints.filter((c) => c.status === 'resolved').length);
-  const voiceN = useStore((s) => s.complaints.filter((c) => c.channel === 'voice').length);
-  const startDemo = (to: string) => { loginAs('u-cit'); setDemoOpen(true); nav(to); };
-  const faqs = [
-    ['Is CivicAI an official government portal?', 'No. CivicAI is an independent prototype. It prepares your complaint and hands it to the official Jabalpur Municipal Corporation portal; it never claims a complaint reached the government unless you enter the official acknowledgement number.'],
-    ['Can I report without typing?', 'Yes. Take a photo, then speak in Hindi, English or Hinglish. Follow-up questions are answered with big buttons and the complaint is read back to you.'],
-    ['How is priority decided?', 'By explainable rules: visible damage, safety risk, road obstruction, how long it has existed and independent nearby reports. Emotional wording never makes a complaint critical. Officers can override.'],
-    ['Is my voice recorded?', 'No. Speech is transcribed live by your browser and the audio is not stored. Photos have location metadata removed and you can blur faces or number plates.'],
-    ['Is the data real?', 'Complaints, accounts and statistics in demo mode are fictional and labelled. Example photos come from Unsplash.'],
-    ['Is this an emergency service?', 'No. For emergencies call 112.'],
-  ];
+  const t = useT(); const nav = useNavigate(); const hi = t.lang === 'hi';
+  const [q, setQ] = useState('');
+  const total = useStore((s) => s.complaints.length); const fixed = useStore((s) => s.complaints.filter((c) => c.status === 'resolved').length);
+  const go = (to: string) => { if (!getState().userId) { nav(`/?next=${encodeURIComponent(to)}`); return; } nav(to); };
+  const demo = () => { loginAs('u-cit'); setDemoOpen(true); nav('/report?demo=1'); };
+  const submit = (e: FormEvent) => { e.preventDefault(); go(`/report?mode=speak${q.trim() ? `&text=${encodeURIComponent(q.trim())}` : ''}`); };
   return (
-    <Page className="landing">
-      <section className="hero editorial-hero">
-        <div className="hero-bg"><Img src={photo('hero', 1800)} alt="A busy street in an Indian city" /><div className="hero-shade" /></div>
-        <div className="container hero-in">
-          <div className="hero-copy">
-            <span className="eyebrow fade-up">🏙️ AI-powered civic reporting · Jabalpur pilot</span>
-            <h1 className="fade-up d1">{t('heroTitle')}</h1>
-            <p className="lead fade-up d2">{t('heroSub')}</p>
-            <div className="cta fade-up d3">
-              <button className="btn xl blue" onClick={() => startDemo('/report?mode=scan')}><span className="ic">⌗</span><span><b>{t('scan')}</b><small>CivicVision AI</small></span></button>
-              <button className="btn xl teal" onClick={() => startDemo('/report?mode=speak')}><span className="ic">🎙️</span><span><b>{t('speak')}</b><small>JanVaani AI · हिन्दी / English</small></span></button>
-            </div>
-            <button className="link-btn fade-up d4" onClick={() => startDemo('/report?demo=1')}>▶ {t('tryDemo')}: 13 guided steps, no sign-up</button>
-            <div className="fade-up d4"><Link className="btn ghost light sm" to="/">🔐 Log in / demo accounts</Link> <Link className="btn ghost light sm" to="/features">✨ See all features</Link></div>
-          </div>
+    <Page className="sb-landing">
+      {/* Masthead */}
+      <header className="sb-masthead" style={{ backgroundImage: `url(${photo('hero', 1800)})` }}>
+        <div className="sb-container sb-center">
+          <h1>{hi ? <>आपकी गली की समस्या, <span className="mark">आपकी आवाज़ में<Scribble /></span></> : <>A better city begins <span className="mark">with you.<Scribble /></span></>}</h1>
+          <p className="sb-lead">{hi ? 'गड्ढा, कचरा, बंद स्ट्रीटलाइट या लीक होती पाइपलाइन? फोटो लें या बोलकर बताएं। हम उसे सही विभाग तक पहुँचाने में मदद करेंगे।' : 'Pothole on your lane? Garbage nobody has picked up for days? Take a photo or just say it, in Hindi or English. CivicAI writes it up properly and helps it reach the right department in Jabalpur.'}</p>
+          <form className="sb-form" onSubmit={submit}>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={hi ? 'जैसे: "गोरखपुर में दो दिन से नाली जाम है"' : 'e.g. "Wright Town ke main road pe bada gaddha hai"'} aria-label="Describe the problem" />
+            <button className="sb-btn sb-btn-lg">{hi ? 'शिकायत करें' : 'Report it'}</button>
+          </form>
+          <p className="sb-hint">{hi ? 'या' : 'or'} <button className="sb-linkbtn" onClick={() => go('/report?mode=scan')}>📷 {hi ? 'फोटो से बताएं' : 'report with a photo'}</button> · <button className="sb-linkbtn" onClick={() => go('/report?mode=speak')}>🎙️ {hi ? 'बोलकर बताएं' : 'speak it'}</button> · <button className="sb-linkbtn" onClick={demo}>▶ {hi ? 'जज डेमो' : 'judge demo'}</button></p>
         </div>
-        <CitySvg />
-      </section>
+      </header>
 
-      <section className="mission">
-        <div className="container narrow">
-          <Reveal><span className="kicker">Our mission</span></Reveal>
-          <Reveal delay={100}><p className="mission-txt">Every pothole, overflowing bin and dark street already has a citizen who noticed it. <em>CivicAI gives that citizen a voice</em> in their own language, and gives the city an organised, verifiable way to act on it.</p></Reveal>
-        </div>
-      </section>
-
-      <section className="ed-row">
-        <div className="ed-img"><Img src={photo('garbage', 1600)} alt="Garbage dumped on a city street" example /></div>
-        <div className="ed-copy"><Reveal><span className="kicker">01 · CivicVision AI</span><h2 className="serif">Point. Shoot. Reported.</h2><p>Photograph the problem from a safe spot. CivicAI recognises the issue, removes hidden location data, lets you blur faces and number plates, and drafts the complaint for you to confirm.</p><button className="link-arrow" onClick={() => startDemo('/report?mode=scan')}>Scan a problem →</button></Reveal></div>
-      </section>
-      <section className="ed-row rev dark">
-        <div className="ed-img"><Img src={photo('market', 1600)} alt="A busy Indian market street" example /></div>
-        <div className="ed-copy"><Reveal><span className="kicker">02 · JanVaani AI</span><h2 className="serif">No typing. Just speak.</h2><p>“हमारे मोहल्ले में तीन दिनों से कचरा पड़ा है।” Speak in Hindi, English or Hinglish. JanVaani asks where and since when, then reads the complaint back to you.</p><button className="link-arrow" onClick={() => startDemo('/report?mode=speak')}>Speak a complaint →</button></Reveal></div>
-      </section>
-      <section className="ed-row">
-        <div className="ed-img"><Img src={photo('sweeper', 1600)} alt="A sanitation worker sweeping a street" example /></div>
-        <div className="ed-copy"><Reveal><span className="kicker">03 · Routed & verified</span><h2 className="serif">From complaint to proof of repair.</h2><p>The right department is suggested automatically, the official Jabalpur portal is one tap away, and the citizen confirms the fix with a before-and-after photo.</p><button className="link-arrow" onClick={() => startDemo('/report?demo=1')}>Watch the 13-step demo →</button></Reveal></div>
-      </section>
-
-      <section className="container section see-it">
-        <div className="grid2 center-v">
-          <Reveal><div><span className="kicker">See it work</span><h2 className="serif">AI that shows its working.</h2><p className="muted">Every suggestion comes with its evidence and reasons. If the AI isn't sure, it says so and asks you. It never invents a confidence score.</p></div></Reveal>
-          <Reveal delay={120}><AiDemoCard /></Reveal>
-        </div>
-      </section>
-
-      <section className="container section" id="how">
-        <Reveal><h2 className="sec-t">{t('howItWorks')}</h2><p className="sec-s">One simple loop: report → organise → route → fix → verify.</p></Reveal>
-        <div className="steps4">
-          {[['📸🎙️', 'Snap or speak', 'Photo, Hindi/English voice or text. No forms.'], ['🧠', 'AI organises', 'Category, evidence, priority with reasons, department, duplicates.'], ['🏛️', 'Routed', 'Copy-ready handoff to the official JMC portal, or email draft.'], ['✅', 'Fixed & verified', 'Track every step and confirm with before/after photos.']].map(([i, h, p], k) => (
-            <Reveal key={h} delay={k * 120}><div className="step-card"><span className="step-n">{k + 1}</span><div className="big-ic">{i}</div><h4>{h}</h4><p>{p}</p></div></Reveal>
+      {/* Icons grid */}
+      <section className="sb-icons">
+        <div className="sb-container sb-grid3">
+          {[['bi-camera', hi ? 'फोटो लें' : 'Snap it', hi ? 'सुरक्षित जगह से फोटो लें। चेहरे और नंबर प्लेट धुंधले कर सकते हैं।' : 'Take a photo from a safe spot. You can blur faces and number plates before sending.'],
+            ['bi-mic', hi ? 'बोलकर बताएं' : 'Say it', hi ? 'हिंदी, अंग्रेज़ी या दोनों मिलाकर। टाइप करने की ज़रूरत नहीं।' : 'Hindi, English or a mix of both. If you can talk, you can report. No typing needed.'],
+            ['bi-check2-circle', hi ? 'ठीक होने तक देखें' : 'Follow it till it’s fixed', hi ? 'हर कदम की सूचना मिलेगी, और काम पूरा होने पर पहले-बाद की फोटो।' : 'You get a note at every step, and a before/after photo when the work is done.']].map(([ic, h, p]) => (
+            <div key={ic} className="sb-icon-item"><div className="sb-icon"><i className={`bi ${ic}`} /></div><h3>{h}</h3><p>{p}</p></div>
           ))}
         </div>
       </section>
 
-      <section className="section alt">
-        <div className="container">
-          <Reveal><h2 className="sec-t">Built for every civic problem</h2><p className="sec-s">Each category is routed to the right department automatically.</p></Reveal>
-          <div className="cat-grid">
-            {(Object.keys(CATEGORIES) as Category[]).filter((c) => c !== 'other').map((c, k) => (
-              <Reveal key={c} delay={k * 70}><button className="cat-card" onClick={() => startDemo('/report')}><Img src={photo(CATEGORIES[c].photo, 600)} alt={CATEGORIES[c].en} /><div className="cat-ov"><b>{CATEGORIES[c].icon} {t.lang === 'hi' ? CATEGORIES[c].hi : CATEGORIES[c].en}</b><small>→ {CATEGORIES[c].dept}</small></div></button></Reveal>
+      {/* Image showcases */}
+      <section className="sb-showcase">
+        {[
+          { img: 'garbage', h: hi ? 'तीन दिन से पड़ा कचरा भी एक शिकायत है' : 'Three days of garbage is worth one complaint', p: hi ? 'फोटो से CivicAI समस्या पहचानने की कोशिश करता है, और जब पक्का न हो तो आपसे पूछता है। अंदाज़ा नहीं लगाता।' : 'From the photo, CivicAI tries to work out what the problem is: garbage, a pothole, a dead streetlight, a leak. When it isn’t sure, it asks you instead of guessing.', to: '/report?mode=scan', cta: hi ? 'फोटो से शिकायत' : 'Report with a photo' },
+          { img: 'market', h: hi ? 'जैसे पड़ोसी से बात करते हैं, वैसे ही' : 'Talk to it like you’d tell a neighbour', p: hi ? '"हमारे मोहल्ले में तीन दिनों से कचरा पड़ा है" — JanVaani पूछेगा कहाँ, और फिर पूरी शिकायत पढ़कर सुनाएगा।' : '“Hamare mohalle mein teen din se kachra pada hai.” JanVaani asks where exactly, checks if the road is blocked, then reads the whole complaint back to you before anything is sent.', to: '/report?mode=speak', cta: hi ? 'बोलकर शिकायत' : 'Speak a complaint' },
+          { img: 'sweeper', h: hi ? 'काम हुआ या नहीं, आप तय करें' : 'You decide when it’s really fixed', p: hi ? 'फील्ड टीम पहले-बाद की फोटो डालती है। आप देखकर "हल हुआ" या "अभी भी है" चुनते हैं।' : 'The field team uploads an after-photo. You slide between before and after, and either mark it resolved or reopen it with a reason. The fix counts only when you agree.', to: '/track', cta: hi ? 'मेरी शिकायतें' : 'Track my complaints' },
+        ].map((r, i) => (
+          <div key={r.img} className={`sb-row ${i % 2 === 0 ? 'img-right' : ''}`}>
+            <div className="sb-show-img"><Img src={photo(r.img as any, 1400)} alt="" example /></div>
+            <div className="sb-show-text"><Reveal><h2>{r.h}</h2><p className="sb-lead-sm">{r.p}</p><button className="sb-btn sb-btn-outline" onClick={() => go(r.to)}>{r.cta} →</button></Reveal></div>
+          </div>
+        ))}
+      </section>
+
+      {/* People (the template's testimonials slot, used for roles: no invented quotes) */}
+      <section className="sb-people">
+        <div className="sb-container">
+          <h2 className="sb-center">{hi ? 'तीन लोग, एक ही शिकायत' : 'Three people, one complaint'}</h2>
+          <p className="sb-center sb-sub">{hi ? 'हर भूमिका का अपना सरल पेज है।' : 'Each of them gets their own simple screen.'}</p>
+          <div className="sb-grid3">
+            {[['city', hi ? 'नागरिक' : 'The citizen', hi ? 'समस्या देखी, फोटो ली या बोला, और ट्रैक किया।' : 'Spots the problem, reports it in a minute, follows it and confirms the fix.'],
+              ['repair', hi ? 'नगर निगम अधिकारी' : 'The ward officer', hi ? 'सभी शिकायतें एक जगह, सही विभाग और कर्मचारी को सौंपना।' : 'Sees every complaint in one queue, with duplicates grouped, and assigns the right team.'],
+              ['sweeper2', hi ? 'फील्ड कर्मचारी' : 'The field worker', hi ? 'बड़े बटन, आज के काम, और काम के बाद की फोटो।' : 'Big buttons, today’s tasks, and one tap to upload the after-photo from the site.']].map(([img, h, p]) => (
+              <div key={img} className="sb-person"><Img src={photo(img as any, 400)} alt="" /><h5>{h}</h5><p>{p}</p></div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="container section">
-        <Reveal><h2 className="sec-t">{t('features')}</h2></Reveal>
-        <div className="features">
-          {[['CivicVision AI', 'Camera-first reporting with crop, rotate and privacy blur. Real AI vision when configured; never fabricated confidence.', 'garbage'], ['JanVaani AI', 'Voice-first reporting in Hindi, English and Hinglish with follow-up questions and spoken read-back.', 'city'], ['SmartMerge', 'Finds duplicates by category, distance, wording, time and image fingerprint. You decide.', 'market'], ['FixProof', 'Before-and-after slider. Citizens confirm the fix or reopen it.', 'sweeper'], ['CityPulse', 'Live map with clusters, heatmap, severity and status filters.', 'aerial'], ['CivicBot', 'Bilingual assistant that answers from your real complaint records.', 'repair']].map(([h, p, img], k) => (
-            <Reveal key={h} delay={(k % 3) * 100}><article className="feat"><Img src={photo(img as any, 700)} alt={h} /><div><h4>{h}</h4><p>{p}</p></div></article></Reveal>
-          ))}
+      {/* Municipal + honest numbers */}
+      <section className="sb-plain">
+        <div className="sb-container sb-two">
+          <div><h2>{hi ? 'नगर निगम जबलपुर से जुड़ाव' : 'Works with Jabalpur’s own helpline'}</h2>
+            <p>{hi ? 'CivicAI सरकारी पोर्टल नहीं है। हम आपकी शिकायत को साफ-सुथरा बनाकर मेयर हेल्पलाइन पोर्टल पर डालने में मदद करते हैं। जब तक आप वहाँ का शिकायत नंबर न डालें, हम "सरकार तक पहुँची" नहीं लिखते।' : 'CivicAI is not a government portal. We prepare a clean, copy-ready complaint and open the Jabalpur Municipal Corporation’s Mayor Helpline for you. We never say a complaint “reached the government” until you enter the number they give you.'}</p>
+            <p><a className="sb-btn" href={JMC.register} target="_blank" rel="noreferrer">{hi ? 'JMC पोर्टल खोलें' : 'Open the JMC portal'} ↗</a> <a className="sb-btn sb-btn-outline" href={JMC.track} target="_blank" rel="noreferrer">{hi ? 'JMC पर ट्रैक करें' : 'Track on JMC'} ↗</a></p></div>
+          <div className="sb-note"><p className="hand">{hi ? 'इस डेमो में अभी:' : 'in this demo right now:'}</p>
+            <p className="sb-num"><b>{total}</b> {hi ? 'शिकायतें' : 'complaints'} · <b>{fixed}</b> {hi ? 'ठीक हुईं' : 'fixed & confirmed'}</p>
+            <p className="sb-small">{hi ? 'ये काल्पनिक डेमो रिकॉर्ड हैं, असली आँकड़े नहीं।' : 'These are made-up demo records on your device, not real city statistics.'}</p></div>
         </div>
       </section>
 
-      <section className="section dark-band">
-        <div className="container grid2 center-v">
-          <Reveal><div><span className="eyebrow">CivicConnect</span><h2>Direct municipal routing</h2><p>Starts with {JMC.name}. Three integration modes, always with your explicit confirmation:</p>
-            <ol className="modes"><li><b>Official portal handoff</b>: a copy-ready structured complaint plus links to the official portal.</li><li><b>Email draft</b>: pre-filled, sent only from your own email app to a recipient you verify.</li><li><b>API layer</b>: ready for authorised municipal systems; disabled until an authorised integration exists.</li></ol>
-            <p className="muted small">CivicAI never bypasses OTP, CAPTCHA or login, and never shows "submitted to government" without a genuine acknowledgement number.</p>
-            <div className="row gap wrap"><a className="btn" href={JMC.register} target="_blank" rel="noreferrer">JMC complaint portal ↗</a><a className="btn ghost light" href={JMC.track} target="_blank" rel="noreferrer">Track on JMC ↗</a></div></div></Reveal>
-          <Reveal delay={150}><div className="route-viz">{(['pothole', 'garbage', 'streetlight', 'water_leak', 'drainage'] as Category[]).map((c, k) => <div key={c} className="route" style={{ animationDelay: `${k * 0.4}s` }}><CatBadge c={c} /><span className="arrow" /><b>{CATEGORIES[c].dept}</b></div>)}</div></Reveal>
+      {/* FAQ */}
+      <section className="sb-plain sb-light">
+        <div className="sb-container sb-narrow">
+          <h2>{hi ? 'अक्सर पूछे जाने वाले सवाल' : 'Questions people ask'}</h2>
+          {[['Is my voice recorded?', 'No. Your browser turns speech into text and CivicAI never stores audio. Photos have their hidden location data removed.'],
+            ['How is “priority” decided?', 'By plain rules you can read: is it a safety risk, is it blocking the road, how long has it been there, have neighbours reported it too. Shouting in capitals doesn’t make it urgent. An officer can change it.'],
+            ['What if someone already reported it?', 'We show you the nearby report. You can follow it and add your photo, so the city sees one strong complaint instead of ten scattered ones.'],
+            ['Is this an emergency service?', 'No. For fires, accidents or live wires, call 112 first.']].map(([qq, a]) => <details key={qq} className="sb-faq"><summary>{qq}</summary><p>{a}</p></details>)}
         </div>
       </section>
 
-      <section className="container section">
-        <Reveal><h2 className="sec-t">Community impact</h2><p className="sec-s"><span className="badge demo-b">Demonstration statistics</span> computed live from the fictional demo records on this device.</p></Reveal>
-        <div className="kpis">
-          <div className="kpi"><b><Counter value={count} /></b><span>complaints in demo</span></div>
-          <div className="kpi"><b><Counter value={resolvedN} /></b><span>resolved & citizen-verified</span></div>
-          <div className="kpi"><b><Counter value={voiceN} /></b><span>reported by voice</span></div>
-          <div className="kpi"><b><Counter value={12} /></b><span>Jabalpur areas covered</span></div>
+      {/* Call to action */}
+      <section className="sb-cta" style={{ backgroundImage: `url(${photo('clean', 1800)})` }}>
+        <div className="sb-container sb-center">
+          <h2>{hi ? 'अपने वार्ड से शुरुआत करें।' : 'Start with your own ward.'}</h2>
+          <p>{hi ? 'एक शिकायत। एक फोटो। एक बदलाव।' : 'One report. One photo. One fixed street.'}</p>
+          <button className="sb-btn sb-btn-lg" onClick={() => go('/report')}>{hi ? 'समस्या बताएं' : 'Report a problem'}</button>
         </div>
-        <div className="impact-photos"><Img src={photo('sweeper', 900)} alt="Sanitation worker sweeping a street" example /><Img src={photo('clean', 900)} alt="A clean street" example /><Img src={photo('repair', 900)} alt="Road repair work" example /></div>
       </section>
-
-      <section className="section alt"><div className="container narrow">
-        <Reveal><h2 className="sec-t">FAQ</h2></Reveal>
-        {faqs.map(([q, a]) => <details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>)}
-      </div></section>
-
-      <section className="container section grid2" id="contact">
-        <Reveal><div className="card"><h3>Contact & support</h3><p>Questions about using CivicAI? Ask <b>CivicBot</b> (bottom-right) in Hindi or English. For official municipal grievances use the JMC portal directly.</p>
-          <div className="row gap wrap"><a className="btn ghost" href={JMC.register} target="_blank" rel="noreferrer">JMC complaint portal ↗</a><Link className="btn ghost" to="/how">Full guide</Link></div></div></Reveal>
-        <Reveal delay={120}><div className="card"><h3>Privacy first</h3><p>No public profiles or leaderboards. Maps show only general locations. Photo metadata is removed. Voice is never recorded. Demo data stays on your device.</p><Link className="btn ghost" to="/privacy">Read privacy policy</Link></div></Reveal>
-      </section>
-      <Footer />
+      <SiteFooter />
     </Page>
   );
 }
