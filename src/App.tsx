@@ -7,7 +7,7 @@ import Report from './pages/Report';
 import { Admin, Forgot, Login, Settings, Signup } from './pages/Auth';
 import { Dashboard, TrackDetail, TrackList } from './pages/Citizen';
 import { MapPage, Officer, Worker } from './pages/Ops';
-import { How, Privacy } from './pages/Info';
+import { AllFeatures, How, Privacy } from './pages/Info';
 import { Skeleton } from './components/ui';
 import { useStore } from './lib/store';
 const Analytics = lazy(() => import('./pages/Analytics'));
@@ -31,7 +31,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} /><Route path="/signup" element={<Signup />} /><Route path="/forgot" element={<Forgot />} />
-          <Route path="/how" element={<How />} /><Route path="/privacy" element={<Privacy />} /><Route path="/map" element={<MapPage />} />
+          <Route path="/features" element={<AllFeatures />} /><Route path="/how" element={<How />} /><Route path="/privacy" element={<Privacy />} /><Route path="/map" element={<MapPage />} />
           <Route path="/app" element={<Need><Dashboard /></Need>} />
           <Route path="/report" element={<Report />} />
           <Route path="/track" element={<Need><TrackList /></Need>} /><Route path="/track/:id" element={<TrackDetail />} />

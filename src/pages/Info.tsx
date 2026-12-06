@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { loginAs } from '../lib/store';
 import { Footer, Page } from '../components/shell';
 import { ReadAloud } from '../components/ui';
 
@@ -24,4 +25,28 @@ export function Privacy() {
     <h3>Demo mode</h3><p>In demo mode all data, including accounts and drafts, stays in your browser's local storage. Use <b>Settings → Delete my data</b> or <b>Reset demo</b> to remove it.</p>
     <h3>AI processing</h3><p>When the deployment has an AI key configured, photos and text you submit for analysis are sent from CivicAI's server to the AI provider solely to produce the analysis. API keys are kept on the server only.</p>
     <h3>Emergencies</h3><p>CivicAI is not an emergency service. In an emergency dial 112.</p></div><Footer /></Page>;
+}
+
+const FEATURES: [string, string, string, string, string][] = [
+  ['🔐', 'Log in / Sign up', 'One-click demo accounts for citizen, officer, field worker and admin, or create your own account.', '', '/login'],
+  ['🎬', 'Guided judge demo', 'All 13 steps from photo to verified fix, with a Go button for each.', 'u-cit', '/report?demo=1'],
+  ['📸', 'CivicVision AI', 'Camera or upload, crop, rotate, blur faces/plates, AI analysis.', 'u-cit', '/report?mode=scan'],
+  ['🎙️', 'JanVaani AI', 'Report by voice in Hindi, English or Hinglish, with follow-up questions and read-back.', 'u-cit', '/report?mode=speak'],
+  ['🏠', 'Citizen dashboard', 'Active and resolved complaints, notifications, nearby issues, municipal contacts.', 'u-cit', '/app'],
+  ['📍', 'Track complaints', 'Search by ID, category, date or status; animated timeline; CivicConnect portal handoff; FixProof slider.', 'u-cit', '/track'],
+  ['🗺️', 'CityPulse map', 'Clustered markers, heatmap, filters, area statistics, map/list view.', '', '/map'],
+  ['🏛️', 'Municipal officer dashboard', 'Queue in list, Kanban and map views; assign, schedule, override priority, merge review.', 'u-off', '/officer'],
+  ['👷', 'Field worker portal', 'Big-button task list, notes, before/after photos, completion request.', 'u-wrk', '/worker'],
+  ['📊', 'Analytics', 'Animated KPIs and charts computed from the records.', 'u-off', '/analytics'],
+  ['🏙️', '3D digital twin', 'Illustrative 3D city with clickable complaint pins.', 'u-off', '/twin'],
+  ['🛡️', 'Admin', 'Assign privileged roles and view the audit log.', 'u-adm', '/admin'],
+  ['🤖', 'CivicBot', 'Floating assistant at the bottom-right of every page (Hindi/English, voice).', '', ''],
+  ['♿', 'Accessibility & settings', 'Hindi/English, dark mode, high contrast, large text, simple language, low-data, reduced motion, offline drafts.', '', '/settings'],
+];
+export function AllFeatures() {
+  const nav = useNavigate();
+  return <Page><div className="container section"><h1>All features</h1><p className="muted">Click any card. The right demo account is signed in for you automatically.</p>
+    <div className="cards">{FEATURES.map(([ic, h, p, role, to]) => (
+      <button key={h} className="card feat-link" onClick={() => { if (role) loginAs(role); if (to) nav(to); else document.querySelector<HTMLButtonElement>('.bot-fab')?.click(); }}>
+        <span className="big-ic">{ic}</span><h3>{h}</h3><p className="muted small">{p}</p><b className="link">Open →</b></button>))}</div></div><Footer /></Page>;
 }
