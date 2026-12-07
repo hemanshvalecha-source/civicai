@@ -40,12 +40,12 @@ export function Dashboard() {
           <div className="welcome-bg"><Img src={photo('city', 1400)} alt="" /></div>
           <div className="welcome-in">
             <p className="eyebrow">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-            <h1>{t('welcome')}, {me.name.split(' ')[0]} 👋</h1>
+            <h1>{t('welcome')}, <em>{me.name.split(' ')[0]}</em>.</h1>
             <p>{t('tagline')}</p>
             <div className="quick">
-              <button className="qa blue" onClick={() => nav('/report?mode=scan')}><span>📸</span><b>CivicVision AI</b><small>{t('scan')}</small></button>
-              <button className="qa teal" onClick={() => nav('/report?mode=speak')}><span>🎙️</span><b>JanVaani AI</b><small>{t('speak')}</small></button>
-              <button className="qa light" onClick={() => nav('/report?mode=text')}><span>✍️</span><b>{t('manual')}</b><small>{t('type')}</small></button>
+              <button className="qa sq-btn" onClick={() => nav('/report?mode=scan')}><b>{t('scan')}</b><small>CivicVision AI</small></button>
+              <button className="qa sq-btn sq-btn-ghost" onClick={() => nav('/report?mode=speak')}><b>{t('speak')}</b><small>JanVaani AI</small></button>
+              <button className="qa sq-btn sq-btn-ghost" onClick={() => nav('/report?mode=text')}><b>{t('manual')}</b><small>{t('type')}</small></button>
             </div>
           </div>
         </section>
@@ -63,9 +63,9 @@ export function Dashboard() {
             <div className="cards">{nearby.map((c) => <div key={c.id} className="nearby-wrap"><ComplaintCard c={c} /><div className="row gap"><button className="chip" onClick={() => toggleFollow(c.id)}>{c.followers.includes(me.id) ? '★ Following' : '☆ Follow'}</button><button className="chip" onClick={() => { confirmStillExists(c.id); alert('Thanks: your confirmation was added anonymously.'); }}>Still exists ({c.confirmations})</button></div></div>)}</div>
           </section>
           <aside>
-            <div className="card"><h4>🔔 {t('notifications')}</h4>{notes.length === 0 ? <p className="muted small">You'll be notified at every status change.</p> : notes.slice(0, 6).map((n) => <Link key={n.id} to={`/track/${n.complaintId}`} className={`note ${n.read ? '' : 'unread'}`}>{t.lang === 'hi' ? n.textHi : n.text}<small>{timeAgo(n.at)}</small></Link>)}</div>
-            <div className="card"><h4>🏛️ {t('contacts')}</h4><p className="small">{t.lang === 'hi' ? JMC.nameHi : JMC.name}</p><a className="btn ghost sm full" href={JMC.register} target="_blank" rel="noreferrer">Official complaint portal ↗</a><a className="btn ghost sm full" href={JMC.track} target="_blank" rel="noreferrer">Track official complaint ↗</a><p className="muted small">Emergency? Dial 112. CivicAI is not an emergency service.</p></div>
-            <div className="card"><h4>♿ {t('accessibility')}</h4><Link to="/settings" className="btn ghost sm full">Open settings</Link></div>
+            <div className="card"><h4>{t('notifications')}</h4>{notes.length === 0 ? <p className="muted small">You'll be notified at every status change.</p> : notes.slice(0, 6).map((n) => <Link key={n.id} to={`/track/${n.complaintId}`} className={`note ${n.read ? '' : 'unread'}`}>{t.lang === 'hi' ? n.textHi : n.text}<small>{timeAgo(n.at)}</small></Link>)}</div>
+            <div className="card"><h4>{t('contacts')}</h4><p className="small">{t.lang === 'hi' ? JMC.nameHi : JMC.name}</p><a className="btn ghost sm full" href={JMC.register} target="_blank" rel="noreferrer">Official complaint portal ↗</a><a className="btn ghost sm full" href={JMC.track} target="_blank" rel="noreferrer">Track official complaint ↗</a><p className="muted small">Emergency? Dial 112. CivicAI is not an emergency service.</p></div>
+            <div className="card"><h4>{t('accessibility')}</h4><Link to="/settings" className="btn ghost sm full">Open settings</Link></div>
           </aside>
         </div>
       </div>

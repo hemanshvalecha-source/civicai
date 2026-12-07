@@ -491,3 +491,43 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--ring)}
 .sq-gallery img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 @media(max-width:760px){.sq-cards{grid-template-columns:1fr}.sq-gallery{grid-template-columns:repeat(2,1fr)}.sq-statement{padding:4rem 6vw}}
 .sq-card *,.sq-gallery *{border-radius:0!important}.sq-gallery>*{aspect-ratio:1;width:100%}
+
+/* ===== Hales-inspired theme for the logged-in app (cream paper, serif headings, square buttons) ===== */
+:root{--bg:#F6F1E8;--bg2:#EFE8DB;--card:#FFFDF9;--text:#14213D;--muted:#6B6458;--line:#E4DCCD;--r:4px;--shadow:none;--shadow2:0 10px 30px -14px rgba(20,33,61,.25)}
+[data-theme=dark]{--bg:#0d1420;--bg2:#121b2a;--card:#131c2b;--text:#F1ECE2;--muted:#A69E90;--line:#263245}
+.app-shell h1,.app-shell h2,.app-shell h3,.app-main .page h1,.app-main .page h2,.app-main .page h3,.auth-shell h1,.auth-shell h2{font-family:var(--sq-serif)!important;font-weight:400!important;letter-spacing:0!important}
+.app-shell h1{font-size:clamp(2.2rem,4vw,3.4rem);line-height:1.02}.app-shell h2{font-size:2.1rem}.app-shell h3{font-size:1.75rem}
+.app-shell h1 em,.app-shell h2 em{font-style:italic}
+.app-shell h4{font-family:var(--sq-serif);font-weight:400;font-size:1.35rem;letter-spacing:0}
+.dash-grid aside .card>h4{font-family:'Lato',sans-serif;font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.bot-fab{border-radius:0!important;background:var(--sq-ink)!important;box-shadow:none!important}
+.app-shell,.app-shell button,.app-shell input,.app-shell select,.app-shell textarea{font-family:'Lato','Noto Sans Devanagari',sans-serif}
+.sidebar{background:var(--sq-cream);border-right:1px solid var(--line)}
+[data-theme=dark] .sidebar{background:#101826}
+.sidebar .logo b,.sidebar .logo span{font-family:var(--sq-serif);font-weight:400}
+.sidebar a.active,.sidebar .active{background:transparent!important;color:var(--text)!important;text-decoration:underline;text-underline-offset:6px;font-weight:700}
+.topbar{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.tb-title h1,.tb-title b,.tb-title strong{font-family:var(--sq-serif)!important;font-weight:400!important;font-size:1.6rem}
+.card{border-radius:4px;box-shadow:none;border-color:var(--line)}
+.card:hover{transform:none}
+.btn{border-radius:0;box-shadow:none;letter-spacing:.06em;background:var(--sq-ink);color:#F6F1E8}
+.btn:hover{background:#0F5E58;transform:none;box-shadow:none}
+.btn.ghost,.btn.outline{background:transparent;color:var(--text);border:1px solid var(--text)}
+.btn.ghost:hover,.btn.outline:hover{background:var(--text);color:var(--bg)}
+[data-theme=dark] .btn{background:#F6F1E8;color:#14213D}
+.chip{border-radius:2px}
+.chip.on,.chip.solid{background:var(--sq-ink);border-color:var(--sq-ink)}
+.pill,.badge,.tag{border-radius:2px!important}
+.app-shell .img,.app-shell img{border-radius:0}
+/* Dashboard welcome: calm full-photo block, Hales hero style */
+.welcome{border-radius:0;background:#2b3442}
+.welcome-bg .img{opacity:.85}
+.welcome-in{background:linear-gradient(90deg,rgba(11,25,48,.72),rgba(11,25,48,.18) 75%);padding:56px 48px}
+.welcome .eyebrow{background:none!important;border:0!important;color:#F6F1E8!important;padding:0!important;letter-spacing:.14em;font-weight:400}
+.welcome h1{font-size:clamp(2.6rem,5vw,4.4rem)!important;margin:.3rem 0 .6rem}
+.quick{display:flex!important;gap:12px;flex-wrap:wrap;margin-top:22px}
+.qa.sq-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:1.1rem 1.8rem;min-height:0;border-radius:0;box-shadow:none;text-align:left}
+.qa.sq-btn b{font-weight:700;letter-spacing:.12em;font-size:.85rem;text-transform:uppercase}
+.qa.sq-btn small{font-size:.78rem;opacity:.75;letter-spacing:.02em}
+.qa.sq-btn:hover{transform:none}
+.count{background:transparent!important;color:var(--muted)!important;font-family:'Lato',sans-serif;font-size:1rem}
