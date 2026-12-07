@@ -4,6 +4,7 @@ import { Logo, timeAgo } from './ui';
 import { currentUser, getState, loginAs, logout, markRead, resetDemo, setDemoOpen, setSettings, useStore, demoDone } from '../lib/store';
 import { useT } from '../lib/i18n';
 import { createRecognizer, speak, speechSupported } from '../lib/media';
+import { JMC } from '../lib/data';
 
 export function useMe() { useStore((s) => String(s.userId) + s.users.length); return currentUser(); }
 
@@ -20,6 +21,28 @@ export function Nav() {
     : role === 'officer' ? [['/officer', t('officer')], ['/map', t('map')], ['/analytics', t('analytics')], ['/live', t('live')]]
     : role === 'worker' ? [['/worker', t('worker')], ['/live', t('live')]]
     : [['/officer', t('officer')], ['/admin', 'Admin'], ['/analytics', t('analytics')], ['/live', t('live')]];
+  if (!me) {
+    // Logged-out header styled after the "Hales" template by Squarespace (style only, no Squarespace code):
+    // cream bar, plain text links on the left, centred serif site title, Log in on the right.
+    const hi = t.lang === 'hi';
+    const left: [string, string][] = [['/about', hi ? 'हमारे बारे में' : 'Our Story'], ['/how', hi ? 'कैसे काम करता है' : 'How it Works'], ['/privacy', hi ? 'गोपनीयता' : 'Privacy']];
+    return (
+      <header className="sq-header">
+        <nav className={`sq-left ${open ? 'open' : ''}`} aria-label="Main">
+          {left.map(([to, l]) => <NavLink key={to} to={to} onClick={() => setOpen(false)} end>{l}</NavLink>)}
+          <a href={JMC.register} target="_blank" rel="noreferrer">{hi ? 'JMC पोर्टल ↗' : 'JMC Portal ↗'}</a>
+        </nav>
+        <Link to="/about" className="sq-title" onClick={() => setOpen(false)}><Logo size={30} text={false} /><span>CivicAI</span></Link>
+        <div className="sq-right">
+          <VoiceNav />
+          <button className="sq-text" onClick={() => setSettings({ lang: s.lang === 'en' ? 'hi' : 'en' })} aria-label="Switch language">{s.lang === 'en' ? 'हिन्दी' : 'English'}</button>
+          <button className="sq-text" aria-label="Toggle dark mode" onClick={() => setSettings({ theme: s.theme === 'dark' ? 'light' : 'dark' })}>{s.theme === 'dark' ? '☀️' : '🌙'}</button>
+          <NavLink to="/" className="sq-text" end>{t('login')}</NavLink>
+          <button className="sq-text sq-burger" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
+        </div>
+      </header>
+    );
+  }
   return (
     <header className="nav glass">
       <Link to={me ? '/app' : '/'} className="brand" onClick={() => setOpen(false)}><Logo /></Link>

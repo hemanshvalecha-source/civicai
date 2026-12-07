@@ -2,16 +2,17 @@
 // Layout adapted from "Landing Page" by Start Bootstrap (MIT licence):
 // https://startbootstrap.com/theme/landing-page — navbar, masthead with inline form,
 // icons grid, alternating image showcases, three-column people section, call to action, footer.
+// Look and section order inspired by the "Hales" template by Squarespace (chosen by the team):
+// cream header with centred serif title, full-bleed hero with one italic word, colour statement band,
+// three-up grid, gallery. No Squarespace code or assets are used; this is a hand-built re-creation of the style.
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { JMC, photo } from '../lib/data';
+import { CATEGORIES, JMC, photo } from '../lib/data';
 import { getState, loginAs, setDemoOpen, useStore } from '../lib/store';
 import { useT } from '../lib/i18n';
 import { Img, Reveal } from '../components/ui';
 import { Page } from '../components/shell';
 
-/** A little hand-drawn underline, like a marker stroke on paper. */
-const Scribble = () => <svg className="scribble" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15c40-7 80-10 125-8s95 5 120 1c15-2 30-5 49-4" fill="none" stroke="#2DD4BF" strokeWidth="4" strokeLinecap="round" /><path d="M20 21c55-5 120-6 190-3" fill="none" stroke="#2DD4BF" strokeWidth="2.4" strokeLinecap="round" opacity=".7" /></svg>;
 
 export function SiteFooter() {
   return (
@@ -25,7 +26,7 @@ export function SiteFooter() {
             <li><a href={JMC.track} target="_blank" rel="noreferrer">Track on JMC</a></li>
           </ul>
           <p className="sb-small">© 2026 CivicAI · a student project made in Jabalpur. Not an official government site, not an emergency service (dial 112).</p>
-          <p className="sb-small">Template: <a href="https://startbootstrap.com/theme/landing-page" target="_blank" rel="noreferrer">Landing Page by Start Bootstrap</a> (MIT) · Photos: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a> · Map data © OpenStreetMap</p>
+          <p className="sb-small">Layout: <a href="https://startbootstrap.com/theme/landing-page" target="_blank" rel="noreferrer">Landing Page by Start Bootstrap</a> (MIT) · Design inspired by <a href="https://www.squarespace.com/templates" target="_blank" rel="noreferrer">Hales by Squarespace</a> · Photos: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a> · Map data © OpenStreetMap</p>
         </div>
         <p className="hand">made with chai &amp; care in Jabalpur ♥</p>
       </div>
@@ -42,27 +43,40 @@ export default function Landing() {
   const submit = (e: FormEvent) => { e.preventDefault(); go(`/report?mode=speak${q.trim() ? `&text=${encodeURIComponent(q.trim())}` : ''}`); };
   return (
     <Page className="sb-landing">
-      {/* Masthead */}
-      <header className="sb-masthead" style={{ backgroundImage: `url(${photo('hero', 1800)})` }}>
-        <div className="sb-container sb-center">
-          <h1>{hi ? <>आपकी गली की समस्या, <span className="mark">आपकी आवाज़ में<Scribble /></span></> : <>A better city begins <span className="mark">with you.<Scribble /></span></>}</h1>
-          <p className="sb-lead">{hi ? 'गड्ढा, कचरा, बंद स्ट्रीटलाइट या लीक होती पाइपलाइन? फोटो लें या बोलकर बताएं। हम उसे सही विभाग तक पहुँचाने में मदद करेंगे।' : 'Pothole on your lane? Garbage nobody has picked up for days? Take a photo or just say it, in Hindi or English. CivicAI writes it up properly and helps it reach the right department in Jabalpur.'}</p>
-          <form className="sb-form" onSubmit={submit}>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={hi ? 'जैसे: "गोरखपुर में दो दिन से नाली जाम है"' : 'e.g. "Wright Town ke main road pe bada gaddha hai"'} aria-label="Describe the problem" />
-            <button className="sb-btn sb-btn-lg">{hi ? 'शिकायत करें' : 'Report it'}</button>
+      {/* Hero: full-bleed photo, big serif headline with one italic word, cream button (Squarespace style) */}
+      <header className="sq-hero" style={{ backgroundImage: `url(${photo('hero', 2000)})` }}>
+        <div className="sq-hero-in">
+          <h1>{hi ? <>हर गली के लिए <em>बेहतर</em> जबलपुर।</> : <>A better Jabalpur for <em>every</em> lane.</>}</h1>
+          <p>{hi ? 'गड्ढा, कचरा, बंद स्ट्रीटलाइट या लीक? फोटो लें या बोलकर बताएं, हिंदी या अंग्रेज़ी में।' : 'Pothole, garbage, a dead streetlight or a leak? Take a photo or just say it, in Hindi or English.'}</p>
+          <div className="sq-hero-cta">
+            <button className="sq-btn" onClick={() => go('/report')}>{hi ? 'शिकायत करें' : 'Report a Problem'}</button>
+            <button className="sq-btn sq-btn-ghost" onClick={demo}>{hi ? 'जज डेमो' : 'Judge Demo'}</button>
+          </div>
+          <form className="sq-quick" onSubmit={submit}>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={hi ? 'या यहाँ लिखें: "गोरखपुर में नाली जाम है"' : 'or type it: "Wright Town ke main road pe gaddha hai"'} aria-label="Describe the problem" />
+            <button aria-label="Continue">→</button>
           </form>
-          <p className="sb-hint">{hi ? 'या' : 'or'} <button className="sb-linkbtn" onClick={() => go('/report?mode=scan')}>📷 {hi ? 'फोटो से बताएं' : 'report with a photo'}</button> · <button className="sb-linkbtn" onClick={() => go('/report?mode=speak')}>🎙️ {hi ? 'बोलकर बताएं' : 'speak it'}</button> · <button className="sb-linkbtn" onClick={demo}>▶ {hi ? 'जज डेमो' : 'judge demo'}</button></p>
         </div>
       </header>
 
-      {/* Icons grid */}
-      <section className="sb-icons">
-        <div className="sb-container sb-grid3">
-          {[['bi-camera', hi ? 'फोटो लें' : 'Snap it', hi ? 'सुरक्षित जगह से फोटो लें। चेहरे और नंबर प्लेट धुंधले कर सकते हैं।' : 'Take a photo from a safe spot. You can blur faces and number plates before sending.'],
-            ['bi-mic', hi ? 'बोलकर बताएं' : 'Say it', hi ? 'हिंदी, अंग्रेज़ी या दोनों मिलाकर। टाइप करने की ज़रूरत नहीं।' : 'Hindi, English or a mix of both. If you can talk, you can report. No typing needed.'],
-            ['bi-check2-circle', hi ? 'ठीक होने तक देखें' : 'Follow it till it’s fixed', hi ? 'हर कदम की सूचना मिलेगी, और काम पूरा होने पर पहले-बाद की फोटो।' : 'You get a note at every step, and a before/after photo when the work is done.']].map(([ic, h, p]) => (
-            <div key={ic} className="sb-icon-item"><div className="sb-icon"><i className={`bi ${ic}`} /></div><h3>{h}</h3><p>{p}</p></div>
-          ))}
+      {/* Brand statement band (Hales: coloured statement under the hero) */}
+      <section className="sq-statement">
+        <Reveal><p>{hi ? 'हम जबलपुर के लोगों के लिए बने हैं। आप देखें, बोलें, और हम आपकी शिकायत को साफ़ लिखकर सही विभाग तक पहुँचाने में मदद करें, जब तक वह ठीक न हो जाए।' : 'Made for the people of Jabalpur. You notice it and say it, and we help write it up clearly and get it to the right department, then stay with it until it’s fixed.'}</p></Reveal>
+      </section>
+
+      {/* Most reported (Hales: three-up product grid) */}
+      <section className="sq-grid-sec">
+        <div className="sb-container">
+          <div className="sq-sec-head"><h2>{hi ? 'सबसे आम समस्याएँ' : 'Most reported'}</h2><button className="sq-link" onClick={() => go('/report')}>{hi ? 'कुछ भी बताएं' : 'Report anything'} →</button></div>
+          <div className="sq-cards">
+            {(['pothole', 'garbage', 'streetlight'] as const).map((k) => (
+              <button key={k} className="sq-card" onClick={() => go('/report?mode=scan')}>
+                <Img src={photo(CATEGORIES[k].photo, 900)} alt="" example />
+                <span className="sq-card-t">{hi ? CATEGORIES[k].hi : CATEGORIES[k].en}</span>
+                <span className="sq-card-s">{hi ? CATEGORIES[k].deptHi : CATEGORIES[k].dept}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -105,6 +119,11 @@ export default function Landing() {
             <p className="sb-num"><b>{total}</b> {hi ? 'शिकायतें' : 'complaints'} · <b>{fixed}</b> {hi ? 'ठीक हुईं' : 'fixed & confirmed'}</p>
             <p className="sb-small">{hi ? 'ये काल्पनिक डेमो रिकॉर्ड हैं, असली आँकड़े नहीं।' : 'These are made-up demo records on your device, not real city statistics.'}</p></div>
         </div>
+      </section>
+
+      {/* Gallery (Hales: image gallery near the end) */}
+      <section className="sq-gallery" aria-label="Example photos">
+        {(['cleanAlley', 'repair', 'nightroad', 'sweeper2', 'clean'] as const).map((k) => <Img key={k} src={photo(k, 700)} alt="" example />)}
       </section>
 
       {/* FAQ */}
